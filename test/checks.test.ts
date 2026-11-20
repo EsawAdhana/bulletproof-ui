@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addedLines, fastChecks, removedText } from '../src/checks.ts';
-import { Config } from '../src/config.ts';
+import { addedLines, fastChecks, isUiFile, removedText } from '../src/checks.ts';
+import { Config, loadConfig } from '../src/config.ts';
+import { findRepo } from '../src/repo.ts';
 import { makeRepo } from './helpers.ts';
 
 const root = makeRepo({ 'components/ui/button.tsx': 'export function Button() {}\n', 'components/ui/input.tsx': 'export function Input() {}\n' });
@@ -109,5 +110,40 @@ describe('false alarms found dogfooding on Stanford Root', () => {
     const diff = ['--- a/x.css', '+++ b/x.css', '@@ -1,2 +1,2 @@', '--- old comment', '+.a { color: red !important; }'].join('\n');
     expect(removedText(diff).get('x.css')).toBe('-- old comment\n');
     expect(addedLines(diff)).toHaveLength(1);
+  });
+});
+
+describe('static sites', () => {
+  const siteCfg = (config: object) => loadConfig(findRepo(makeRepo({ 'bulletproof.config.json': JSON.stringify(config) }))!);
+
+  it('counts HTML and scripts as UI files once pages are listed', () => {
+    const c = siteCfg({ pages: ['/index.html'] });
+    expect(isUiFile('m1-sql.html', c)).toBe(true);
+    expect(isUiFile('js/trainers.js', c)).toBe(true);
+    expect(isUiFile('build/build.mjs', c)).toBe(false);
+  });
+
+  it('leaves the UI extensions alone without pages, or when the config lists its own', () => {
+    expect(isUiFile('index.html', siteCfg({}))).toBe(false);
+    expect(isUiFile('js/app.js', siteCfg({ pages: ['/'], uiExtensions: ['.html', '.css'] }))).toBe(false);
+  });
+
+  const site = Config.parse({ pages: ['/index.html'], uiExtensions: ['.html', '.js', '.css'], themeFiles: ['build/guide.css', 'build/css/**'] });
+  const found = (lines: { file: string; text: string }[]) => fastChecks(lines.map((l, i) => ({ ...l, line: i + 1 })), root, site).map((f) => `${f.file}:${f.rule}`);
+
+  it('lets plain CSS theme files, and their copies inlined into pages by a build, use raw values', () => {
+    const theme = '.g-spot mark { background: #fde68a; }';
+    expect(found([{ file: 'build/css/25-forms.css', text: theme }])).toEqual([]);
+    expect(found([{ file: 'build/css/25-forms.css', text: theme }, { file: 'm1-sql.html', text: theme }, { file: 'lab.html', text: '  ' + theme }])).toEqual([]);
+  });
+
+  it('still flags a raw color written straight into a page or a script', () => {
+    expect(found([{ file: 'm1-sql.html', text: '<span style="color: #c00">' }])).toEqual(['m1-sql.html:hard-coded-color']);
+    expect(found([{ file: 'js/forms.js', text: 'el.style.color = "#c00";' }])).toEqual(['js/forms.js:hard-coded-color']);
+  });
+
+  it('does not let a copy of a theme line slip into a non-HTML file', () => {
+    const theme = '.card { color: #fde68a; }';
+    expect(found([{ file: 'build/guide.css', text: theme }, { file: 'components/card.css', text: theme }])).toEqual(['components/card.css:hard-coded-color']);
   });
 });

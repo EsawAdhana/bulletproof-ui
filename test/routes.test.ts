@@ -66,3 +66,30 @@ describe('affectedRoutes', () => {
     expect(r.notChecked[0]).toContain('No page renders components/unused.tsx');
   });
 });
+
+describe('listed pages (static sites)', () => {
+  const site = makeRepo({
+    'index.html': '<!doctype html><script src="js/app.js"></script>\n',
+    'about.html': '<!doctype html><script src="js/app.js"></script>\n',
+    'js/app.js': 'document.title = "x";\n',
+  });
+  const pages = (extra: Partial<Config> = {}) => Config.parse({ pages: ['/', '/about.html', '/drill.html?mode=all'], ...extra });
+
+  it('checks every listed page when any UI file changes, with no app directory needed', () => {
+    const r = affectedRoutes(site, ['js/app.js'], pages());
+    expect(r.routes.map((x) => x.url)).toEqual(['/', '/about.html', '/drill.html?mode=all']);
+    expect(r.notChecked).toEqual([]);
+  });
+
+  it('puts the page whose own file changed first, reading / as index.html', () => {
+    expect(affectedRoutes(site, ['about.html'], pages()).routes[0]).toMatchObject({ url: '/about.html', distance: 0 });
+    expect(affectedRoutes(site, ['index.html'], pages({ pages: ['/about.html', '/'] })).routes[0]).toMatchObject({ url: '/', distance: 0 });
+    expect(affectedRoutes(site, ['drill.html'], pages()).routes[0]).toMatchObject({ url: '/drill.html?mode=all', distance: 0 });
+  });
+
+  it('lists pages over the limit as not checked, never the page that changed', () => {
+    const r = affectedRoutes(site, ['about.html'], pages({ maxRoutes: 1 }));
+    expect(r.routes.map((x) => x.url)).toEqual(['/about.html']);
+    expect(r.notChecked).toEqual(['/: over the limit of 1 pages per check.', '/drill.html?mode=all: over the limit of 1 pages per check.']);
+  });
+});

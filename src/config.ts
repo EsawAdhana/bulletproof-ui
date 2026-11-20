@@ -19,6 +19,12 @@ export const Config = z.object({
   uiExclude: z.array(z.string()).default(['**/*.test.*', '**/*.spec.*', 'e2e/**', 'tests/**', 'test/**', '**/__tests__/**']),
   /** Sample URL for each dynamic route, e.g. {"/[code]": "/CS106A"}. Dynamic routes without one are "not checked". */
   routes: z.record(z.string(), z.string()).default({}),
+  /**
+   * For a static site: URL paths to check whenever any UI file changes, e.g. ["/index.html"].
+   * Used instead of following imports to Next.js pages. Also makes .html and .js UI files
+   * unless uiExtensions is set.
+   */
+  pages: z.array(z.string()).default([]),
   /** Ignored top-level entries copied into the before/after copies (copy-on-write where the OS allows). */
   copyIgnored: z.array(z.string()).default(['node_modules', '.env*']),
   maxRoutes: z.number().default(6),
@@ -54,7 +60,10 @@ export function configPaths(repo: Repo): string[] {
 export function loadConfig(repo: Repo, overrides: Partial<Config> = {}): Config {
   const file = configPaths(repo).find((p) => existsSync(p));
   const raw = file ? JSON.parse(readFileSync(file, 'utf8')) : {};
-  const cfg = Config.parse({ ...raw, ...overrides });
+  const given = { ...raw, ...overrides };
+  const cfg = Config.parse(given);
+  // A static site's pages are plain HTML and scripts.
+  if (cfg.pages.length && !given.uiExtensions) cfg.uiExtensions = [...cfg.uiExtensions, '.html', '.js'];
   if (!cfg.componentsDir) {
     cfg.componentsDir = ['src/components/ui', 'components/ui', 'src/ui'].find((d) => existsSync(join(repo.root, d))) ?? '';
   }

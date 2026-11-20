@@ -1,5 +1,6 @@
 // Which pages render the changed files: follow imports backwards from each
-// changed file until reaching a Next.js app-router page or layout.
+// changed file until reaching a Next.js app-router page or layout. A static
+// site lists its pages in the config instead.
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import { parseSync } from 'oxc-parser';
@@ -66,7 +67,23 @@ export function routePattern(appDir: string, pageFile: string): string {
   return '/' + segs.join('/');
 }
 
+/**
+ * A static site's scripts and styles are linked from HTML, not imported, so
+ * there is no graph to follow: every listed page is checked. Pages whose own
+ * file changed go first, so they are never the ones left over the limit.
+ */
+function listedPages(changedRel: string[], cfg: Config): RouteResult {
+  const ownFile = (url: string) => url.split(/[?#]/)[0].replace(/^\//, '').replace(/(^|\/)$/, '$1index.html');
+  const candidates = cfg.pages
+    .map((url): Route => ({ pattern: url, url, distance: changedRel.includes(ownFile(url)) ? 0 : 1 }))
+    .sort((a, b) => a.distance - b.distance);
+  const routes = candidates.slice(0, cfg.maxRoutes);
+  const notChecked = candidates.slice(cfg.maxRoutes).map((r) => `${r.pattern}: over the limit of ${cfg.maxRoutes} pages per check.`);
+  return { routes, notChecked };
+}
+
 export function affectedRoutes(rootIn: string, changedRel: string[], cfg: Config): RouteResult {
+  if (cfg.pages.length) return listedPages(changedRel, cfg);
   // The resolver returns real paths (macOS temp dirs live behind the /var -> /private/var link).
   const root = realpathSync(rootIn);
   const appDir = cfg.appDirs.map((d) => join(root, d)).find((d) => existsSync(d));

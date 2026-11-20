@@ -124,10 +124,14 @@ export function fastChecks(lines: AddedLine[], root: string, cfg: Config, remove
   const findings: CodeFinding[] = [];
   const push = (l: AddedLine, f: Omit<CodeFinding, 'file' | 'line' | 'text'>) =>
     findings.push({ ...f, file: l.file, line: l.line, text: l.text.trim().slice(0, 200) });
+  const inTheme = (file: string) => cfg.themeFiles.some((p) => matchesGlob(file, p));
+  // A static site's build can inline its theme CSS into every page's <style>. Those
+  // copies are the theme's own lines, not new raw values on the page.
+  const themeAdded = new Set(lines.filter((l) => inTheme(l.file)).map((l) => l.text.trim()).filter(Boolean));
 
   for (const l of lines) {
     if (!isUiFile(l.file, cfg)) continue;
-    const isTheme = cfg.themeFiles.some((p) => matchesGlob(l.file, p));
+    const isTheme = inTheme(l.file) || (extname(l.file) === '.html' && themeAdded.has(l.text.trim()));
     const isPrimitive = !!cfg.componentsDir && l.file.startsWith(cfg.componentsDir + '/');
     const isCss = /\.(s?css)$/.test(l.file);
     // A snippet that was also on a removed line of the same file was moved, not added.

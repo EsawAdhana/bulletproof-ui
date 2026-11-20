@@ -7,7 +7,7 @@ import { runCheck, type RunResult } from '../src/check.ts';
 import { loadConfig, type Config } from '../src/config.ts';
 import { findRepo } from '../src/repo.ts';
 import { takeSnapshot } from '../src/snapshot.ts';
-import { edit, makeFixtureRepo, ROOT, write } from './helpers.ts';
+import { edit, makeFixtureRepo, makeRepo, ROOT, write } from './helpers.ts';
 
 const FAKE_JUDGE = ['node', join(ROOT, 'test', 'fake-judge.mjs')];
 const made: string[] = [];
@@ -111,4 +111,50 @@ describe('end to end', () => {
     expect(r.status).toBe('block');
     expect(r.hardFailures.length).toBeGreaterThan(0);
   }, 180_000);
+});
+
+// A plain HTML site: no app directory, pages listed in the config, served by a few lines of node.
+const SERVE = `const p = process.argv[1];
+require('http').createServer((req, res) => {
+  const f = require('path').join(process.cwd(), decodeURIComponent(req.url.split('?')[0]));
+  require('fs').readFile(f, (e, body) => {
+    res.writeHead(e ? 404 : 200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' });
+    res.end(body);
+  });
+}).listen(p, '127.0.0.1', () => console.log('Local: http://127.0.0.1:' + p));`;
+const PAGE = (title: string) => `<!doctype html><meta name="viewport" content="width=device-width"><h1>${title}</h1><p id="note">Read me.</p><script src="site.js"></script>\n`;
+
+async function staticScenario(change: (root: string) => void, files: string[]): Promise<RunResult> {
+  const root = makeRepo({ 'index.html': PAGE('Home'), 'about.html': PAGE('About'), 'site.js': "document.getElementById('note').textContent = 'Read me.';\n" });
+  made.push(root);
+  const repo = findRepo(root)!;
+  const snapshot = takeSnapshot(repo, 'e2e-static');
+  change(root);
+  process.env.FAKE_JUDGE = 'pass';
+  const cfg = loadConfig(repo, {
+    pages: ['/index.html', '/about.html'],
+    devCommand: ['node', '-e', SERVE, '{port}'],
+    judge: { enabled: true, command: FAKE_JUDGE, model: 'x', timeoutMs: 30_000 },
+    viewports: [{ name: 'phone', width: 390, height: 844 }],
+    schemes: ['light'],
+  });
+  return runCheck({ repo, cfg, snapshot, files, request: 'test' });
+}
+
+describe('end to end on a static site', () => {
+  it('checks every listed page after a shared script changes', async () => {
+    const r = await staticScenario((root) => writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Read me first.';\n"), ['site.js']);
+    expect(r.uiFiles).toEqual(['site.js']);
+    expect(r.routes.map((x) => x.url)).toEqual(['/index.html', '/about.html']);
+    expect(r.shots.filter((s) => s.side)).toHaveLength(2);
+    expect(r.notChecked).toEqual([]);
+    expect(r.status).toBe('pass');
+  }, 60_000);
+
+  it('blocks a page that now scrolls sideways on a phone', async () => {
+    const r = await staticScenario((root) => edit(root, 'about.html', '<p id="note">', '<div style="width: 900px">Wide</div><p id="note">'), ['about.html']);
+    expect(r.status).toBe('block');
+    expect(r.routes[0].url).toBe('/about.html');
+    expect(r.hardFailures.map((f) => f.problem)).toEqual([expect.stringMatching(/^\/about\.html \(phone, light\) now scrolls sideways by \d+px\.$/)]);
+  }, 60_000);
 });

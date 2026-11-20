@@ -82,6 +82,16 @@ Optional, in `bulletproof.config.json` at the repo root or in
 }
 ```
 
+A static site with no Next.js app directory lists its pages instead, and every
+listed page is checked whenever an HTML, script or style file changes:
+
+```json
+{
+  "devCommand": ["node", "serve.mjs", "{port}"],
+  "pages": ["/index.html", "/about.html"]
+}
+```
+
 See `src/config.ts` for every option.
 
 ## Develop

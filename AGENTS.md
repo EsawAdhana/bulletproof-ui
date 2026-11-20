@@ -18,7 +18,8 @@ file is how to work on the code.
      colors, inline styles, plain elements the app wraps, `!important`).
    - `src/snapshot.ts` `materialize`: build `before/` and `after/` copies in the
      temp dir, cloning `node_modules` and `.env*` copy-on-write.
-   - `src/routes.ts`: follow imports back to app-router pages.
+   - `src/routes.ts`: follow imports back to app-router pages, or take the
+     config's `pages` for a static site.
    - `src/devserver.ts` + `src/capture.ts`: one dev server per copy; Playwright
      screenshots at each viewport and color scheme, clock frozen.
    - `src/pixeldiff.ts`: changed regions plus a before | after image per pair.
