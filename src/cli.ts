@@ -164,7 +164,8 @@ async function check(args: string[]): Promise<number> {
   // The tree as checked, taken before the check so later edits are not credited.
   const checked = takeSnapshot(repo, 'last-check');
   const r = await runCheck({ repo, cfg: loadConfig(repo), snapshot: base.commit, files, request: values.request!, keepCopies: values.keep });
-  if (r.status === 'pass' || r.status === 'partial') git(repo.root, ['update-ref', LAST_PASS, checked]);
+  // Only a full pass becomes the new baseline: what a partial check left unchecked must be checked next time.
+  if (r.status === 'pass') git(repo.root, ['update-ref', LAST_PASS, checked]);
   if (values.json) {
     process.stdout.write(JSON.stringify({ base: base.label, ...r }, null, 2) + '\n');
     return r.status === 'block' ? 1 : 0;
@@ -181,7 +182,7 @@ async function check(args: string[]): Promise<number> {
   out(`  timings: ${Object.entries(r.timings).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join(', ')}`);
   if (r.reviewPath) out(`  review: ${pathToFileURL(r.reviewPath).href}`);
   if (r.status === 'block') out('Next: fix each problem above, then run this command again.');
-  else if (r.status === 'partial') out('Next: nothing to fix, but say what was not checked when you report this change. Later checks compare with this state.');
+  else if (r.status === 'partial') out('Next: nothing to fix, but say what was not checked when you report this change. The next check still compares with the same base, so it covers what this one missed.');
   else if (r.status === 'pass') out('Next: nothing to fix. Later checks compare with this state.');
   else out('Nothing to check: no UI file changed since the base.');
   return r.status === 'block' ? 1 : 0;

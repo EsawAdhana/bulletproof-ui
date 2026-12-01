@@ -597,4 +597,14 @@ describe('end to end through the hook and the CLI', () => {
     sh(root, 'git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'next']);
     expect(check().base).toBe('HEAD');
   }, 120_000);
+
+  it('keeps the old base after a partial check, so what it missed is checked next time', async () => {
+    const root = siteRepo();
+    const check = (judge: string) => JSON.parse(execFileSync(process.execPath, [join(ROOT, 'src', 'cli.ts'), 'check', '--repo', root, '--json'], { encoding: 'utf8', env: { ...process.env, FAKE_JUDGE: judge } }));
+    writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n");
+    expect(check('crash').status).toBe('partial');
+    const again = check('pass');
+    expect(again.base).toBe('HEAD');
+    expect(again.status).toBe('pass');
+  }, 120_000);
 });
