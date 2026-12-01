@@ -374,6 +374,43 @@ body{margin:0;padding-bottom:80px} p{font:16px sans-serif;margin:0;line-height:2
   }, 60_000);
 });
 
+describe('end to end on a dynamic route', () => {
+  const COURSE_PAGE = "import { CourseCard } from '@/components/course-card';\n\nexport default async function Course({ params }: { params: Promise<{ code: string }> }) {\n  const { code } = await params;\n  return <CourseCard code={code} title=\"Course page\" units={5} />;\n}\n";
+  const H1 = '<h1 className="text-2xl font-semibold">Courses</h1>';
+
+  async function dynamicScenario(home: (src: string) => string): Promise<RunResult> {
+    const root = makeFixtureRepo();
+    made.push(root);
+    write(root, { 'app/courses/[code]/page.tsx': COURSE_PAGE, 'app/page.tsx': home(readFileSync(join(root, 'app/page.tsx'), 'utf8')) });
+    sh(root, 'git', ['add', '-A']);
+    sh(root, 'git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'courses']);
+    const repo = findRepo(root)!;
+    const snapshot = takeSnapshot(repo, 'e2e-dynamic');
+    edit(root, CARD, UNITS, `${UNITS}\n      <p className="mt-1 text-sm text-muted">Letter grade</p>`);
+    process.env.FAKE_JUDGE = 'pass';
+    const cfg = loadConfig(repo, { judge: JUDGE, viewports: [{ name: 'phone', width: 390, height: 844 }], schemes: ['light'] });
+    return runCheck({ repo, cfg, snapshot, files: [CARD], request: 'test' });
+  }
+
+  it('checks a dynamic route at a URL that a checked page links to', async () => {
+    const r = await dynamicScenario((src) => src.replace(H1, `${H1}\n      <a href="/courses/CS106A?tab=overview#top">CS 106A</a>`));
+    expect(r.routes.map((x) => [x.pattern, x.url, x.sampledFrom]).sort()).toEqual([
+      ['/', '/', undefined],
+      ['/courses/[code]', '/courses/CS106A', '/'],
+    ]);
+    expect(r.notChecked).toEqual([]);
+    expect(r.shots.find((s) => s.route === '/courses/[code]')?.parts.length).toBeGreaterThan(0);
+    expect(r.status).toBe('pass');
+  }, 180_000);
+
+  it('lists a dynamic route as not checked when no checked page links to one', async () => {
+    const r = await dynamicScenario((src) => src);
+    expect(r.routes.map((x) => x.pattern)).toEqual(['/']);
+    expect(r.notChecked).toEqual([expect.stringMatching(/^\/courses\/\[code\]: dynamic route with no sample URL/)]);
+    expect(r.status).toBe('partial');
+  }, 180_000);
+});
+
 describe('end to end through the hook and the CLI', () => {
   function siteRepo(): string {
     const root = makeRepo(SITE);

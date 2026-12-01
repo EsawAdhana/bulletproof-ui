@@ -17,7 +17,11 @@ export const Config = z.object({
   themeFiles: z.array(z.string()).default(['**/globals.css', 'tailwind.config.*', '**/theme.*']),
   uiExtensions: z.array(z.string()).default(['.tsx', '.jsx', '.css', '.scss']),
   uiExclude: z.array(z.string()).default(['**/*.test.*', '**/*.spec.*', 'e2e/**', 'tests/**', 'test/**', '**/__tests__/**']),
-  /** Sample URL for each dynamic route, e.g. {"/[code]": "/CS106A"}. Dynamic routes without one are "not checked". */
+  /**
+   * Sample URL for each dynamic route, e.g. {"/[code]": "/CS106A"}. A dynamic route without
+   * one is checked at the first link to it on a page the check visits; with no link anywhere
+   * it is listed as not checked.
+   */
   routes: z.record(z.string(), z.string()).default({}),
   /**
    * For a static site: URL paths to check whenever any UI file changes, e.g. ["/index.html"].

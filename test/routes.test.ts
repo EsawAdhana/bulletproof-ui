@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Config } from '../src/config.ts';
-import { affectedRoutes } from '../src/routes.ts';
+import { affectedRoutes, patternRegex } from '../src/routes.ts';
 import { makeRepo } from './helpers.ts';
 
 const app = makeRepo({
@@ -48,10 +48,26 @@ describe('affectedRoutes', () => {
     expect(urls(['tailwind.config.ts'])).toHaveLength(5);
   });
 
-  it('lists a dynamic route with no sample URL as not checked', () => {
+  it('leaves a dynamic route with no sample URL for the check to find one from a link', () => {
     const r = affectedRoutes(app, ['components/card.tsx'], Config.parse({}));
-    expect(r.routes.map((x) => x.url)).toEqual(['/']);
-    expect(r.notChecked.join('\n')).toContain('/courses/[code]');
+    expect(r.routes.map((x) => [x.pattern, x.url]).sort()).toEqual([
+      ['/', '/'],
+      ['/courses/[code]', ''],
+    ]);
+    expect(r.notChecked).toEqual([]);
+  });
+
+  it.each([
+    ['/courses/[code]', '/courses/CS106A', true],
+    ['/courses/[code]', '/courses/CS106A/reviews', false],
+    ['/courses/[code]', '/courses/', false],
+    ['/courses/[code]/reviews', '/courses/CS106A/reviews', true],
+    ['/docs/[...slug]', '/docs/a/b', true],
+    ['/docs/[...slug]', '/docs', false],
+    ['/shop/[[...slug]]', '/shop', true],
+    ['/shop/[[...slug]]', '/shop/x/y', true],
+  ])('reads %s as matching %s: %s', (pattern, path, yes) => {
+    expect(patternRegex(pattern).test(path)).toBe(yes);
   });
 
   it('lists pages over the limit as not checked instead of dropping them', () => {

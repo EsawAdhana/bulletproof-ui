@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import { parseSync } from 'oxc-parser';
 import { ResolverFactory } from 'oxc-resolver';
+import type { Browser } from 'playwright';
 import type { Config } from './config.ts';
 
 const SOURCE_EXT = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.css', '.scss']);
@@ -18,8 +19,10 @@ const GLOBAL = [/^tailwind\.config\./, /^postcss\.config\./];
 export interface Route {
   /** Route as written in the file tree, e.g. /instructors/[slug] */
   pattern: string;
-  /** URL path that is actually visited. */
+  /** URL path that is actually visited. Empty for a dynamic route until findSamples picks one. */
   url: string;
+  /** For a dynamic route whose URL was taken from a link: the page that linked to it. */
+  sampledFrom?: string;
   /** Import steps from the nearest changed file; 0 = the page itself changed. */
   distance: number;
 }
@@ -145,12 +148,8 @@ export function affectedRoutes(rootIn: string, changedRel: string[], cfg: Config
   for (const [page, distance] of [...reached].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))) {
     const pattern = routePattern(appDir, page);
     if (pattern.includes('[')) {
-      const url = cfg.routes[pattern];
-      if (!url) {
-        notChecked.push(`${pattern}: dynamic route with no sample URL (add one under "routes" in the config).`);
-        continue;
-      }
-      candidates.push({ pattern, url, distance });
+      // No sample in the config: findSamples looks for a link to one once the app is running.
+      candidates.push({ pattern, url: cfg.routes[pattern] ?? '', distance });
     } else {
       candidates.push({ pattern, url: pattern, distance });
     }
@@ -162,4 +161,84 @@ export function affectedRoutes(rootIn: string, changedRel: string[], cfg: Config
     notChecked.push(`No page renders ${changedRel.join(', ')}, so there was nothing to screenshot.`);
   }
   return { routes, notChecked };
+}
+
+/** A route pattern as a regex over URL paths: [x] is one segment, [...x] one or more, [[...x]] any number. */
+export function patternRegex(pattern: string): RegExp {
+  let re = '';
+  for (const seg of pattern.split('/').filter(Boolean)) {
+    if (/^\[\[\.\.\.[^\]]+\]\]$/.test(seg)) re += '(?:/[^?#]*)?';
+    else if (/^\[\.\.\.[^\]]+\]$/.test(seg)) re += '/[^?#]+';
+    else if (/^\[[^\]]+\]$/.test(seg)) re += '/[^/?#]+';
+    else re += '/' + seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(`^${re}/?$`);
+}
+
+/** The static part of a pattern before its first dynamic segment: /courses for /courses/[code]/reviews. */
+function staticParent(pattern: string): string {
+  const segs = pattern.split('/').filter(Boolean);
+  const k = segs.findIndex((s) => s.startsWith('['));
+  return '/' + segs.slice(0, k < 0 ? segs.length : k).join('/');
+}
+
+/**
+ * Picks a URL for each dynamic route that has no sample in the config: the first link
+ * to it on the pages this check visits anyway, then on its parent path and the home
+ * page. The before copy is tried first, since a page must exist before to be compared.
+ * A route with no link to it anywhere is listed as not checked.
+ */
+export async function findSamples(browser: Browser, bases: string[], routes: Route[], deadline: number): Promise<RouteResult> {
+  if (routes.every((r) => r.url)) return { routes, notChecked: [] };
+  const ctx = await browser.newContext();
+  const seen = new Map<string, string[]>();
+  const linksOn = async (base: string, path: string): Promise<string[]> => {
+    const key = base + path;
+    if (seen.has(key)) return seen.get(key)!;
+    let paths: string[] = [];
+    if (deadline - Date.now() > 15_000) {
+      const page = await ctx.newPage();
+      try {
+        await page.goto(key, { waitUntil: 'load', timeout: Math.min(60_000, deadline - Date.now() - 10_000) });
+        await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+        const origin = new URL(base).origin;
+        const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => (a as HTMLAnchorElement).href));
+        paths = hrefs.filter((h) => h.startsWith(origin + '/')).map((h) => new URL(h).pathname);
+      } catch {
+        paths = [];
+      } finally {
+        await page.close();
+      }
+    }
+    seen.set(key, paths);
+    return paths;
+  };
+  const out: Route[] = [];
+  const notChecked: string[] = [];
+  try {
+    for (const r of routes) {
+      if (r.url) {
+        out.push(r);
+        continue;
+      }
+      const re = patternRegex(r.pattern);
+      const where = [...new Set([...routes.filter((x) => x.url && !x.url.includes('[')).map((x) => x.url), staticParent(r.pattern), '/'])].slice(0, 6);
+      let hit: Route | null = null;
+      for (const base of bases) {
+        for (const from of where) {
+          const url = (await linksOn(base, from)).find((p) => re.test(p));
+          if (url) {
+            hit = { ...r, url, sampledFrom: from };
+            break;
+          }
+        }
+        if (hit) break;
+      }
+      if (hit) out.push(hit);
+      else notChecked.push(`${r.pattern}: dynamic route with no sample URL, and no page this check visited links to one (add one under "routes" in the config).`);
+    }
+  } finally {
+    await ctx.close();
+  }
+  return { routes: out, notChecked };
 }

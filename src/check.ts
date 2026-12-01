@@ -15,7 +15,7 @@ import { readTaste, runJudge, type JudgeFinding, type JudgePart } from './judge.
 import type { Repo } from './repo.ts';
 import { pruneRuns } from './prune.ts';
 import { writeReview } from './review.ts';
-import { affectedRoutes, type Route } from './routes.ts';
+import { affectedRoutes, findSamples, type Route } from './routes.ts';
 import { changedSince, materialize, sessionDiff } from './snapshot.ts';
 
 export interface HardFailure {
@@ -149,6 +149,15 @@ export async function runCheck(input: CheckInput): Promise<RunResult> {
 
     t = Date.now();
     browser = await chromium.launch({ headless: true });
+    if (found.routes.some((r) => !r.url)) {
+      const s = await findSamples(browser, [before.url, after.url], found.routes, deadline);
+      found.routes = s.routes;
+      result.routes = s.routes;
+      result.notChecked.push(...s.notChecked);
+      lap('samples', t);
+      if (!found.routes.length) return await done();
+      t = Date.now();
+    }
     const [bShots, aShots] = await Promise.all([
       captureAll(browser, before.url, found.routes, cfg, join(runDir, 'before'), deadline),
       captureAll(browser, after.url, found.routes, cfg, join(runDir, 'after'), deadline),

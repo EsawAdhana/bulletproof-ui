@@ -122,6 +122,11 @@ Optional, in `bulletproof.config.json` at the repo root or in
 }
 ```
 
+`routes` is only needed to pick which URL a dynamic route is checked at. Without
+one, Bulletproof uses the first link to that route on a page the check visits
+(or the route's parent path, or the home page), and lists the route as not
+checked if nothing links to it.
+
 A static site with no Next.js app directory lists its pages instead, and every
 listed page is checked whenever an HTML, script or style file changes. A site
 built from sources adds the build, the source files that should trigger a

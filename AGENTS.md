@@ -21,7 +21,8 @@ file is how to work on the code.
      temp dir, cloning `node_modules` and `.env*` copy-on-write. A static site's
      `buildCommand` then runs in both copies; a build that only fails after blocks.
    - `src/routes.ts`: follow imports back to app-router pages, or take the
-     config's `pages` for a static site.
+     config's `pages` for a static site. A dynamic route with no sample in the
+     config gets one from a link once the servers are up (`findSamples`).
    - `src/devserver.ts` + `src/capture.ts`: one dev server per copy; Playwright
      screenshots at each viewport and color scheme, clock frozen, in 4000px
      bands down to `maxShotHeight`. Fixed elements are pinned to the top or
