@@ -1,3 +1,5 @@
 node_modules
 .next
 demo/out
+eval/data
+eval/results

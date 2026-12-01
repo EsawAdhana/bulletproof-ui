@@ -162,42 +162,7 @@ export async function runCheck(input: CheckInput): Promise<RunResult> {
     result.shots = pairs;
     lap('pixelDiff', t);
 
-    const allParts: JudgePart[] = pairs.flatMap((p) =>
-      p.parts.map((part) => ({
-        id: part.id,
-        route: p.route,
-        viewport: p.viewport,
-        scheme: p.scheme,
-        before: part.before,
-        after: part.after,
-        note: [
-          part.kind === 'added' ? 'New content (the dashed line on BEFORE marks where it went in).' : part.kind === 'removed' ? 'Content removed (the dashed line on AFTER marks where it was).' : '',
-          p.shift ? `Content below the changes on this page moved ${p.shift > 0 ? 'down' : 'up'} ${Math.abs(p.shift)}px and is otherwise identical.` : '',
-        ]
-          .filter(Boolean)
-          .join(' '),
-      })),
-    );
-    // The same crop on several pages or in both color schemes (a header edit, an app
-    // with no dark mode) is judged once, and its twins count as seen when it is.
-    const twins = new Map<string, string[]>();
-    const byContent = new Map<string, string>();
-    const distinct: JudgePart[] = [];
-    for (const p of allParts) {
-      const key = createHash('sha1').update(readFileSync(p.before)).update('\0').update(readFileSync(p.after)).digest('hex');
-      const first = byContent.get(key);
-      if (first) twins.get(first)!.push(p.id);
-      else {
-        byContent.set(key, p.id);
-        twins.set(p.id, []);
-        distinct.push(p);
-      }
-    }
-    for (const p of distinct) {
-      const same = twins.get(p.id)!;
-      if (same.length) p.note = [p.note, `It looks exactly the same on ${same.join(', ')}.`].filter(Boolean).join(' ');
-    }
-    const withTwins = (ids: string[]) => ids.flatMap((id) => [id, ...(twins.get(id) ?? [])]);
+    const { distinct, withTwins } = judgeParts(pairs);
     const toJudge = distinct.slice(0, cfg.judge.maxParts);
     for (const id of withTwins(distinct.slice(cfg.judge.maxParts).map((p) => p.id))) {
       result.notChecked.push(`${id}: changed, but over the limit of ${cfg.judge.maxParts} changed parts per check (judge.maxParts).`);
@@ -260,6 +225,48 @@ function build(dir: string, cfg: Config): Promise<string | null> {
       resolve(`Build command ${cfg.buildCommand.join(' ')} ${err.killed ? 'timed out' : `exited with ${err.code}`}.${tail ? `\n${tail}` : ''}`);
     });
   });
+}
+
+/**
+ * One judge part per changed crop, with plain-words notes. The same crop on several
+ * pages or in both color schemes (a header edit, an app with no dark mode) is judged
+ * once, and its twins count as seen when it is.
+ */
+export function judgeParts(pairs: ShotPair[]): { distinct: JudgePart[]; withTwins: (ids: string[]) => string[] } {
+  const allParts: JudgePart[] = pairs.flatMap((p) =>
+    p.parts.map((part) => ({
+      id: part.id,
+      route: p.route,
+      viewport: p.viewport,
+      scheme: p.scheme,
+      before: part.before,
+      after: part.after,
+      note: [
+        part.kind === 'added' ? 'New content (the dashed line on BEFORE marks where it went in).' : part.kind === 'removed' ? 'Content removed (the dashed line on AFTER marks where it was).' : '',
+        p.shift ? `Content below the changes on this page moved ${p.shift > 0 ? 'down' : 'up'} ${Math.abs(p.shift)}px and is otherwise identical.` : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    })),
+  );
+  const twins = new Map<string, string[]>();
+  const byContent = new Map<string, string>();
+  const distinct: JudgePart[] = [];
+  for (const p of allParts) {
+    const key = createHash('sha1').update(readFileSync(p.before)).update('\0').update(readFileSync(p.after)).digest('hex');
+    const first = byContent.get(key);
+    if (first) twins.get(first)!.push(p.id);
+    else {
+      byContent.set(key, p.id);
+      twins.set(p.id, []);
+      distinct.push(p);
+    }
+  }
+  for (const p of distinct) {
+    const same = twins.get(p.id)!;
+    if (same.length) p.note = [p.note, `It looks exactly the same on ${same.join(', ')}.`].filter(Boolean).join(' ');
+  }
+  return { distinct, withTwins: (ids) => ids.flatMap((id) => [id, ...(twins.get(id) ?? [])]) };
 }
 
 async function comparePairs(bShots: Shot[], aShots: Shot[], runDir: string, result: RunResult): Promise<ShotPair[]> {
