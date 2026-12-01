@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addedLines, fastChecks, removedText } from '../src/checks.ts';
-import { Config } from '../src/config.ts';
+import { addedLines, fastChecks, isUiFile, removedText } from '../src/checks.ts';
+import { Config, loadConfig } from '../src/config.ts';
+import { findRepo } from '../src/repo.ts';
 import { makeRepo } from './helpers.ts';
 
 const root = makeRepo({ 'components/ui/button.tsx': 'export function Button() {}\n', 'components/ui/input.tsx': 'export function Input() {}\n' });
@@ -109,5 +110,94 @@ describe('false alarms found dogfooding on Stanford Root', () => {
     const diff = ['--- a/x.css', '+++ b/x.css', '@@ -1,2 +1,2 @@', '--- old comment', '+.a { color: red !important; }'].join('\n');
     expect(removedText(diff).get('x.css')).toBe('-- old comment\n');
     expect(addedLines(diff)).toHaveLength(1);
+  });
+});
+
+describe('static sites', () => {
+  const siteCfg = (config: object) => loadConfig(findRepo(makeRepo({ 'bulletproof.config.json': JSON.stringify(config) }))!);
+
+  it('counts HTML and scripts as UI files once pages are listed', () => {
+    const c = siteCfg({ pages: ['/index.html'] });
+    expect(isUiFile('m1-sql.html', c)).toBe(true);
+    expect(isUiFile('js/trainers.js', c)).toBe(true);
+    expect(isUiFile('build/build.mjs', c)).toBe(false);
+  });
+
+  it('leaves the UI extensions alone without pages, or when the config lists its own', () => {
+    expect(isUiFile('index.html', siteCfg({}))).toBe(false);
+    expect(isUiFile('js/app.js', siteCfg({ pages: ['/'], uiExtensions: ['.html', '.css'] }))).toBe(false);
+  });
+
+  const site = Config.parse({ pages: ['/index.html'], uiExtensions: ['.html', '.js', '.css'], themeFiles: ['build/guide.css', 'build/css/**'] });
+  const found = (lines: { file: string; text: string }[]) => fastChecks(lines.map((l, i) => ({ ...l, line: i + 1 })), root, site).map((f) => `${f.file}:${f.rule}`);
+
+  it('lets plain CSS theme files, and their copies inlined into pages by a build, use raw values', () => {
+    const theme = '.g-spot mark { background: #fde68a; }';
+    expect(found([{ file: 'build/css/25-forms.css', text: theme }])).toEqual([]);
+    expect(found([{ file: 'build/css/25-forms.css', text: theme }, { file: 'm1-sql.html', text: theme }, { file: 'lab.html', text: '  ' + theme }])).toEqual([]);
+  });
+
+  it('still flags a raw color written straight into a page or a script', () => {
+    expect(found([{ file: 'm1-sql.html', text: '<span style="color: #c00">' }])).toEqual(['m1-sql.html:hard-coded-color']);
+    expect(found([{ file: 'js/forms.js', text: 'el.style.color = "#c00";' }])).toEqual(['js/forms.js:hard-coded-color']);
+  });
+
+  it('does not let a copy of a theme line slip into a non-HTML file', () => {
+    const theme = '.card { color: #fde68a; }';
+    expect(found([{ file: 'build/guide.css', text: theme }, { file: 'components/card.css', text: theme }])).toEqual(['components/card.css:hard-coded-color']);
+  });
+});
+
+describe("Tailwind's default palette in an app with its own colors", () => {
+  // The alpha demo's bypass: bg-blue-500 passed on Stanford Root, whose theme has its own brand red.
+  const v3 = makeRepo({
+    'tailwind.config.ts': "export default { theme: { extend: { colors: { 'cardinal-red': { DEFAULT: '#8C1515' }, primary: 'hsl(var(--primary))', muted: 'hsl(var(--muted))' } } } };\n",
+    'src/app/page.tsx': '<span className="text-emerald-600">Open</span>\n',
+  });
+  const v4 = makeRepo({ 'app/globals.css': '@import "tailwindcss";\n@theme {\n  --color-brand: #8c1515;\n  --color-ink: #1c1917;\n}\n' });
+  const check = (repo: string, code: string, removed = new Map<string, string>()) =>
+    fastChecks([{ file: 'src/app/card.tsx', line: 1, text: code }], repo, Config.parse({}), removed);
+
+  it.each([
+    ['a Tailwind 3 config', v3, '<button className="bg-blue-500 hover:bg-blue-600">'],
+    ['a Tailwind 4 @theme', v4, '<p className="text-indigo-700">'],
+    ['a variant with opacity', v4, "<div className={cn('dark:bg-sky-500/50', x)}>"],
+  ])('flags a default color in %s', (_name, repo, code) => {
+    const f = check(repo, code);
+    expect(f.map((x) => `${x.rule}:${x.severity}`)).toEqual(['default-palette:block']);
+  });
+
+  it("names the app's own colors in the fix", () => {
+    const [f] = check(v3, '<button className="bg-blue-500">');
+    expect(f.problem).toMatch(/bg-blue-500/);
+    expect(f.fix).toMatch(/cardinal-red/);
+    expect(f.fix).toMatch(/primary/);
+  });
+
+  it("does not count the change's own new lines as the app already using the color", () => {
+    const tree = makeRepo({ 'app/globals.css': '@theme {\n  --color-brand: #8c1515;\n}\n', 'src/app/card.tsx': '<p className="text-indigo-700">\n' });
+    expect(check(tree, '<p className="text-indigo-700">').map((x) => x.rule)).toEqual(['default-palette']);
+  });
+
+  it('leaves a default color the app already uses elsewhere', () => {
+    expect(check(v3, '<span className="bg-emerald-50 text-emerald-700">')).toEqual([]);
+  });
+
+  it('leaves a palette the theme redefines as its own', () => {
+    const own = makeRepo({ 'app/globals.css': '@theme {\n  --color-brand: #8c1515;\n  --color-blue-500: #1d4ed8;\n}\n' });
+    expect(check(own, '<p className="text-blue-500">')).toEqual([]);
+  });
+
+  it('leaves an app without colors of its own', () => {
+    const plain = makeRepo({ 'app/globals.css': '@import "tailwindcss";\nbody { margin: 0; }\n' });
+    expect(check(plain, '<p className="text-blue-500">')).toEqual([]);
+  });
+
+  it('does not blame a moved line', () => {
+    expect(check(v4, '<p className="text-indigo-700">', new Map([['src/app/card.tsx', '<p className="text-indigo-700">\n']]))).toEqual([]);
+  });
+
+  it('does not count a word outside a class list', () => {
+    expect(check(v4, 'const label = textBlue500 // border-gray-200 is the old look')).toEqual([]);
   });
 });

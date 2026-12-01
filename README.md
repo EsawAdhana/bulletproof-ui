@@ -9,8 +9,8 @@ the agent gets the problems back and keeps working, up to 3 rounds. If so, it
 finishes with a link to a review page. Anything Bulletproof could not check is
 listed as "not checked", never as passed.
 
-Alpha: Claude Code on Next.js apps. Cursor, Codex, signed-in pages and a
-learned taste profile come in the final release.
+Works with Claude Code and Cursor, on Next.js app-router apps and static
+sites (plain HTML, or HTML built from sources by a script).
 
 ## Alpha demo
 
@@ -47,27 +47,80 @@ node src/cli.ts init --repo /path/to/your/next-app
 
 `init` adds the hooks to that repo's `.claude/settings.local.json` (never
 committed) and downloads a headless Chromium. Then use Claude Code in that repo
-as usual. To check the working tree by hand instead:
+as usual.
+
+For Cursor, add `--agent cursor`. That writes `.cursor/hooks.json` instead, also
+kept out of commits, and keeps any hooks already there. Cursor gets the problems
+back as a follow-up message. The judge still runs through the `claude` CLI, so
+you need it installed and logged in either way.
+
+To check the working tree by hand:
 
 ```bash
-node src/cli.ts check --repo /path/to/your/next-app --base HEAD --request "what you asked for"
+node src/cli.ts check --repo /path/to/your/next-app --request "what you asked for"
 ```
+
+It compares against the last check that passed, as long as nothing was committed
+since, and otherwise against `HEAD`. `--base <ref>` picks another starting point.
+
+For pages behind a sign-in, sign in once:
+
+```bash
+node src/cli.ts login --repo /path/to/your/next-app --path /account
+```
+
+It starts the app, opens `/account` in a browser window, and saves the session
+when you close the window, in `.git/bulletproof/login.json` (never committed;
+delete it to sign out). Every check loads it. A page that still lands on the
+sign-in page, because the login is missing or expired, is listed as not
+checked, never passed. `--url http://localhost:3000/account` signs in on an app
+you already have running instead.
 
 ## What it checks
 
 | Check | How | Blocks? |
 |---|---|---|
 | One-off sizes and colors (`text-[14px]`, `#2563eb`), inline styles, `!important` | Plain code check on the added lines | Yes |
+| Tailwind default colors (`bg-blue-500`) in an app with its own theme colors, unless the app already uses that color | Plain code check against the theme | Yes |
 | Plain `<button>`, `<input>`... where the app has its own component | Plain code check against `components/ui` | Yes |
 | Console errors, failed requests, pages that stop loading | Real browser, new in "after" only | Yes |
 | Pages that scroll sideways on a phone | Real browser | Yes |
+| A build that fails after the change (static sites with a `buildCommand`) | Runs the build in both copies | Yes |
 | Looks wrong, doesn't match the app, not what was asked | Judge on before/after screenshots | When confident |
 | Judgment calls | Judge | No, shown as questions |
 
 Screenshots are taken at phone and desktop width, light and dark, with the clock
 frozen, from two copies of the app: "before" (the session's start) and "after"
 (the start plus only this session's edits, so other windows' work is never
-blamed).
+blamed). Each page is shot top to bottom, up to `maxShotHeight` (30,000px by
+default). Fixed bars and buttons are drawn once, at the top or the very bottom
+of the page, so where the page happened to scroll never moves them. Bulletproof
+lines the two pages up row by row, so content that only
+moved down is not called a change, and the judge sees every changed area at
+full size, in parallel calls. A page that is new in the change is judged whole,
+on its own. Anything it could not look at (a page cut short,
+more changed areas than `judge.maxParts`, a judge that failed or is logged out)
+is listed as not checked, and the check says "partial" instead of "pass".
+
+## How well the judge does
+
+The eval replays today's pixel diff and judge over 23 past runs from Stanford
+Root and a CS 145 study guide where the judge had blocked. Every block finding
+from either judge was labeled real or false without knowing which one wrote it
+([eval/README.md](eval/README.md)).
+
+| | Judge at the time | Today's judge |
+|---|---|---|
+| Findings that were real | 12 of 39 (31%) | 25 of 29 (86%) |
+| Screenshots with a real problem it caught | 15 of 28 | 25 of 28 |
+
+Most of the old false findings (21 of 27) described something that was not in
+the screenshot: a link that was there, a normal gap, or a fixed bottom bar that a
+full-page capture draws halfway down the page. The old judge looked at whole
+pages at once; today's sees each changed area at full size. The labels were
+made by Claude agents, not by hand, and the 28 screenshots are the ones where
+either judge found something real, so a problem both missed is not counted. One
+unsure finding per judge is left out.
 
 ## Config
 
@@ -79,6 +132,51 @@ Optional, in `bulletproof.config.json` at the repo root or in
   "routes": { "/[code]": "/CS106A" },
   "mask": [".live-seat-count"],
   "maxRoutes": 6
+}
+```
+
+`routes` is only needed to pick which URL a dynamic route is checked at. Without
+one, Bulletproof uses the first link to that route on a page the check visits
+(or the route's parent path, or the home page). If none of those link to it, it
+follows their links one step, to one page of each kind (on Stanford Root, the
+home page links to a course and the course to its instructors), and lists the
+route as not checked if nothing links to it.
+
+Menus, dialogs, filters, and empty or error states only show after a click, so
+a page as it loads never shows them. `states` lists them per page, as steps run
+after the page loads:
+
+```json
+{
+  "states": {
+    "/": [
+      { "name": "menu open", "steps": [{ "click": "#menu" }], "viewports": ["phone"] },
+      { "name": "no results", "steps": [{ "fill": "input[type=search]", "value": "zzzz" }, { "press": "Enter" }] },
+      { "name": "list failed", "block": ["**/api/courses*"] }
+    ]
+  }
+}
+```
+
+Steps are `click`, `hover`, `fill` (with `value`), `press`, `waitFor` and
+`wait`, with Playwright selectors. `block` fails the matching requests, for an
+error state. Each state is shot like a page whenever its page is checked. A
+state the change makes unreachable blocks; one whose steps fail before and after
+is listed as not checked.
+
+A static site with no Next.js app directory lists its pages instead, and every
+listed page is checked whenever an HTML, script or style file changes. A site
+built from sources adds the build, the source files that should trigger a
+check, and how it turns on dark mode if it ignores the browser's setting:
+
+```json
+{
+  "devCommand": ["node", "serve.mjs", "{port}"],
+  "pages": ["/index.html", "/about.html"],
+  "buildCommand": ["node", "build/build.mjs"],
+  "watch": ["build/src/**", "build/css/**"],
+  "copyIgnored": ["node_modules", ".env*", "build/node_modules"],
+  "darkSelector": "[data-theme=\"dark\"]"
 }
 ```
 

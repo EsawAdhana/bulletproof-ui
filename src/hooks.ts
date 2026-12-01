@@ -20,6 +20,8 @@ export interface HookInput {
   tool_use_id?: string;
   tool_input?: { file_path?: string; notebook_path?: string; command?: string };
   stop_hook_active?: boolean;
+  /** The developer's request when there is no transcript to read it from (Cursor). */
+  request?: string;
 }
 
 export type HookOutput = Record<string, unknown> | null;
@@ -47,7 +49,7 @@ export async function handleHook(event: string, input: HookInput): Promise<HookO
 }
 
 function startSession(repo: Repo, id: string): Session {
-  const s: Session = { id, snapshot: takeSnapshot(repo, id), startedAt: new Date().toISOString(), rounds: 0, passedFingerprint: null, runs: [] };
+  const s: Session = { id, snapshot: takeSnapshot(repo, id), startedAt: new Date().toISOString(), rounds: 0, passedFingerprint: null, runs: [], requests: [], followup: null };
   saveSession(repo, s);
   return s;
 }
@@ -138,7 +140,8 @@ async function stop(repo: Repo, input: HookInput): Promise<HookOutput> {
   if (print === session.passedFingerprint) return null;
 
   const cfg = loadConfig(repo);
-  const result = await runCheck({ repo, cfg, snapshot: session.snapshot, files: changed, request: readRequest(input.transcript_path) });
+  const previous = session.rounds > 0 ? lastRound(repo, session, input.transcript_path) : null;
+  const result = await runCheck({ repo, cfg, snapshot: session.snapshot, files: changed, request: input.request ?? readRequest(input.transcript_path), previous });
   session.runs.push(result.id);
   if (result.status === 'skipped') {
     saveSession(repo, session);
@@ -149,9 +152,63 @@ async function stop(repo: Repo, input: HookInput): Promise<HookOutput> {
     saveSession(repo, session);
     return { decision: 'block', reason: blockMessage(result, session.rounds, cfg.maxRounds) };
   }
-  if (result.status === 'pass') session.passedFingerprint = print;
+  if (result.status !== 'block') session.passedFingerprint = print;
   saveSession(repo, session);
-  return { systemMessage: finalMessage(result, result.status === 'block') };
+  const summary = finalMessage(result, result.status === 'block');
+  // The agent wrote its last message before this hook ran, so without this it never
+  // learns it was checked and tells the developer the visual result is unverified.
+  // The next stop sees the same fingerprint and lets it finish.
+  if (result.status !== 'block' && cfg.tellAgentOnPass && !input.stop_hook_active) {
+    return { decision: 'block', reason: passNotice(result), systemMessage: summary };
+  }
+  return { systemMessage: summary };
+}
+
+/** What the judge said last round and how the agent answered, so it does not repeat a misread. */
+function lastRound(repo: Repo, session: Session, transcriptPath: string | undefined): { findings: string[]; agentReply: string } | null {
+  const last = session.runs[session.runs.length - 1];
+  const file = last ? join(repo.stateDir, 'runs', last, 'run.json') : '';
+  if (!file || !existsSync(file)) return null;
+  const run = JSON.parse(readFileSync(file, 'utf8')) as RunResult;
+  const findings = (run.judge?.findings ?? []).filter((f) => f.severity === 'block').map((f) => `[${f.shot}] ${f.problem}`);
+  return { findings, agentReply: readAgentReply(transcriptPath) };
+}
+
+/** The agent's latest text reply in this session, cut to a readable length. */
+export function readAgentReply(transcriptPath: string | undefined): string {
+  if (!transcriptPath || !existsSync(transcriptPath)) return '';
+  let reply = '';
+  for (const line of readFileSync(transcriptPath, 'utf8').split('\n')) {
+    if (!line) continue;
+    let d: any;
+    try {
+      d = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (d.type !== 'assistant' || !Array.isArray(d.message?.content)) continue;
+    const text = d.message.content.filter((p: any) => p?.type === 'text').map((p: any) => p.text).join('\n').trim();
+    if (text) reply = text;
+  }
+  return reply.length > 2000 ? reply.slice(0, 2000) + ' …' : reply;
+}
+
+export function passNotice(r: RunResult): string {
+  const parts = r.shots.reduce((n, s) => n + s.parts.length, 0);
+  const viewports = [...new Set(r.shots.map((s) => s.viewport))].join(', ');
+  const schemes = [...new Set(r.shots.map((s) => s.scheme))].join(', ');
+  const lines = [
+    `Bulletproof checked your UI change and found nothing to send back: ${r.routes.length} page(s) at ${viewports || 'no viewport'} (${schemes || 'no color scheme'}), ${r.shots.length} before/after screenshot pair(s), ${parts} changed part(s) judged, in ${Math.round(r.ms / 1000)}s.`,
+  ];
+  if (r.notChecked.length) lines.push(`Not checked (${r.notChecked.length}): ${r.notChecked.slice(0, 5).join(' | ')}${r.notChecked.length > 5 ? ` (+${r.notChecked.length - 5} more)` : ''}`);
+  const unsure = r.judge?.findings.filter((f) => f.severity === 'unsure') ?? [];
+  if (unsure.length) lines.push(`Questions for the developer: ${unsure.map((f) => `[${f.shot}] ${f.problem}`).join(' | ')}`);
+  if (r.reviewPath) lines.push(`Review page: ${pathToFileURL(r.reviewPath).href}`);
+  lines.push(
+    '',
+    `Do not change anything for this message. Finish with a short reply that tells the developer Bulletproof checked the change${r.notChecked.length ? ', lists what it did not check,' : ''} and links the review page, instead of calling how it looks unverified.`,
+  );
+  return lines.join('\n');
 }
 
 /** The developer's own words from this session, newest last. */
@@ -180,20 +237,22 @@ export function blockMessage(r: RunResult, round: number, max: number): string {
   for (const f of r.hardFailures) lines.push(`- ${f.problem} Fix: ${f.fix}`);
   for (const f of r.codeFindings.filter((x) => x.severity === 'block')) lines.push(`- ${f.file}:${f.line} ${f.problem} Fix: ${f.fix}`);
   for (const f of r.judge?.findings.filter((x) => x.severity === 'block') ?? []) lines.push(`- [${f.shot}] ${f.problem} Fix: ${f.fix}`);
-  lines.push('', `Screenshots: ${r.runDir}/diff (side-by-side before | after, changes outlined in red).`);
+  if (r.judge?.error) lines.push('', `The judge could not look at some screenshots: ${r.judge.error}`);
+  lines.push('', `Screenshots: ${r.runDir}/diff (before | after per changed part, changes outlined in red).`);
   if (r.reviewPath) lines.push(`Review page: ${pathToFileURL(r.reviewPath).href}`);
   return lines.join('\n');
 }
 
 export function finalMessage(r: RunResult, outOfRounds: boolean): string {
-  const shots = r.shots.filter((s) => s.after).length;
+  const shots = r.shots.filter((s) => s.after.length).length;
   const head = outOfRounds
     ? `Bulletproof: problems remain after ${r.routes.length ? 'the last round' : 'checking'}; not blocking again.`
-    : `Bulletproof checked ${r.routes.length} page(s), ${shots} screenshot pair(s), in ${Math.round(r.ms / 1000)}s.`;
+    : `Bulletproof checked ${r.routes.length} page(s), ${shots} screenshot pair(s), in ${Math.round(r.ms / 1000)}s${r.status === 'partial' ? ', but not everything' : ''}.`;
   const lines = [head];
   const unsure = r.judge?.findings.filter((f) => f.severity === 'unsure') ?? [];
   if (unsure.length) lines.push(`${unsure.length} question(s) for you on the review page.`);
   if (r.notChecked.length) lines.push(`Not checked: ${r.notChecked.slice(0, 4).join(' | ')}${r.notChecked.length > 4 ? ` (+${r.notChecked.length - 4} more)` : ''}`);
+  if (r.judge?.costUsd != null) lines.push(`Judge: ${r.judge.calls} call(s), $${r.judge.costUsd.toFixed(3)}.`);
   if (r.reviewPath) lines.push(`Review: ${pathToFileURL(r.reviewPath).href}`);
   return lines.join('\n');
 }
