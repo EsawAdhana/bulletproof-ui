@@ -302,3 +302,27 @@ describe('end to end on a static site', () => {
     }
   }, 60_000);
 });
+
+describe('end to end through the hook and the CLI', () => {
+  function siteRepo(): string {
+    const root = makeRepo(SITE);
+    made.push(root);
+    const { pages, devCommand, judge, viewports, schemes } = staticConfig() as Config;
+    writeFileSync(join(findRepo(root)!.stateDir, 'config.json'), JSON.stringify({ pages, devCommand, judge, viewports, schemes }));
+    process.env.FAKE_JUDGE = 'pass';
+    return root;
+  }
+
+  it('tells the agent its change passed, once, so its last reply does not call it unverified', async () => {
+    const root = siteRepo();
+    await handleHook('session-start', { session_id: 'p', cwd: root });
+    writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n");
+    await handleHook('post-tool-use', { session_id: 'p', cwd: root, tool_name: 'Write', tool_input: { file_path: join(root, 'site.js') } });
+    const first = (await handleHook('stop', { session_id: 'p', cwd: root })) as Record<string, string>;
+    expect(first.decision).toBe('block');
+    expect(first.reason).toMatch(/^Bulletproof checked your UI change and found nothing to send back: 2 page\(s\)/);
+    expect(first.reason).toMatch(/Do not change anything for this message/);
+    expect(first.systemMessage).toMatch(/Bulletproof checked 2 page\(s\)/);
+    expect(await handleHook('stop', { session_id: 'p', cwd: root, stop_hook_active: true })).toBeNull();
+  }, 60_000);
+});
