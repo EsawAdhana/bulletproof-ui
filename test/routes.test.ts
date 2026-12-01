@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Config } from '../src/config.ts';
-import { affectedRoutes, patternRegex } from '../src/routes.ts';
+import { affectedRoutes, ownsUrl, patternRegex } from '../src/routes.ts';
 import { makeRepo } from './helpers.ts';
 
 const app = makeRepo({
@@ -68,6 +68,17 @@ describe('affectedRoutes', () => {
     ['/shop/[[...slug]]', '/shop/x/y', true],
   ])('reads %s as matching %s: %s', (pattern, path, yes) => {
     expect(patternRegex(pattern).test(path)).toBe(yes);
+  });
+
+  it.each([
+    ['/courses/[code]', '/courses/CS106A', true],
+    ['/courses/[code]', '/courses/new', false],
+    ['/[...slug]', '/courses/CS106A', false],
+    ['/[...slug]', '/about-us', true],
+    ['/docs/[...slug]', '/docs/intro', false],
+  ])('takes %s as the page that serves %s: %s', (pattern, url, yes) => {
+    const all = ['/', '/courses/new', '/courses/[code]', '/[...slug]', '/docs/[[...slug]]', '/docs/intro'];
+    expect(ownsUrl(pattern, url, all)).toBe(yes);
   });
 
   it('lists pages over the limit as not checked instead of dropping them', () => {

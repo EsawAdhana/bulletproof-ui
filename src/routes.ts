@@ -31,6 +31,8 @@ export interface Route {
 export interface RouteResult {
   routes: Route[];
   notChecked: string[];
+  /** Every page's route in the app, so a sampled URL is known to reach the right page. */
+  all?: string[];
 }
 
 function walk(root: string, dir = root, out: string[] = []): string[] {
@@ -144,6 +146,7 @@ export function affectedRoutes(rootIn: string, changedRel: string[], cfg: Config
     }
   }
 
+  const all = pages.map((p) => routePattern(appDir, p));
   const notChecked: string[] = [];
   const candidates: Route[] = [];
   for (const [page, distance] of [...reached].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))) {
@@ -161,7 +164,7 @@ export function affectedRoutes(rootIn: string, changedRel: string[], cfg: Config
   if (!reached.size && changedRel.length) {
     notChecked.push(`No page renders ${changedRel.join(', ')}, so there was nothing to screenshot.`);
   }
-  return { routes, notChecked };
+  return { routes, notChecked, all };
 }
 
 /** A route pattern as a regex over URL paths: [x] is one segment, [...x] one or more, [[...x]] any number. */
@@ -174,6 +177,35 @@ export function patternRegex(pattern: string): RegExp {
     else re += '/' + seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
   return new RegExp(`^${re}/?$`);
+}
+
+/** How loosely a segment matches: a fixed name, then [x], then [...x], then [[...x]]. */
+function looseness(seg: string): number {
+  if (/^\[\[\.\.\./.test(seg)) return 3;
+  if (/^\[\.\.\./.test(seg)) return 2;
+  return seg.startsWith('[') ? 1 : 0;
+}
+
+/**
+ * True when `pattern` is the page Next.js serves `url` with: it matches, and no other
+ * route that matches is more specific (/courses/new wins over /courses/[code]).
+ */
+export function ownsUrl(pattern: string, url: string, all: string[]): boolean {
+  if (!patternRegex(pattern).test(url)) return false;
+  const rank = (p: string) => p.split('/').filter(Boolean).map(looseness);
+  const mine = rank(pattern);
+  for (const other of all) {
+    if (other === pattern || !patternRegex(other).test(url)) continue;
+    const theirs = rank(other);
+    for (let i = 0; i < Math.max(mine.length, theirs.length); i++) {
+      const a = mine[i] ?? -1;
+      const b = theirs[i] ?? -1;
+      if (a === b) continue;
+      if (b < a && b >= 0) return false;
+      break;
+    }
+  }
+  return true;
 }
 
 /** The static part of a pattern before its first dynamic segment: /courses for /courses/[code]/reviews. */
@@ -189,7 +221,7 @@ function staticParent(pattern: string): string {
  * page. The before copy is tried first, since a page must exist before to be compared.
  * A route with no link to it anywhere is listed as not checked.
  */
-export async function findSamples(browser: Browser, bases: string[], routes: Route[], deadline: number, login: SavedLogin | null = null): Promise<RouteResult> {
+export async function findSamples(browser: Browser, bases: string[], routes: Route[], deadline: number, login: SavedLogin | null = null, all: string[] = []): Promise<RouteResult> {
   if (routes.every((r) => r.url)) return { routes, notChecked: [] };
   const contexts = new Map<string, Awaited<ReturnType<Browser['newContext']>>>();
   const contextFor = async (base: string) => {
@@ -197,11 +229,13 @@ export async function findSamples(browser: Browser, bases: string[], routes: Rou
     return contexts.get(base)!;
   };
   const seen = new Map<string, string[]>();
+  let outOfTime = false;
   const linksOn = async (base: string, path: string): Promise<string[]> => {
     const key = base + path;
     if (seen.has(key)) return seen.get(key)!;
     let paths: string[] = [];
-    if (deadline - Date.now() > 15_000) {
+    if (deadline - Date.now() <= 15_000) outOfTime = true;
+    else {
       const page = await (await contextFor(base)).newPage();
       try {
         await page.goto(key, { waitUntil: 'load', timeout: Math.min(60_000, deadline - Date.now() - 10_000) });
@@ -226,12 +260,12 @@ export async function findSamples(browser: Browser, bases: string[], routes: Rou
         out.push(r);
         continue;
       }
-      const re = patternRegex(r.pattern);
+      const owns = (p: string) => ownsUrl(r.pattern, p, all);
       const where = [...new Set([...routes.filter((x) => x.url && !x.url.includes('[')).map((x) => x.url), staticParent(r.pattern), '/'])].slice(0, 6);
       let hit: Route | null = null;
       for (const base of bases) {
         for (const from of where) {
-          const url = (await linksOn(base, from)).find((p) => re.test(p));
+          const url = (await linksOn(base, from)).find(owns);
           if (url) {
             hit = { ...r, url, sampledFrom: from };
             break;
@@ -240,6 +274,7 @@ export async function findSamples(browser: Browser, bases: string[], routes: Rou
         if (hit) break;
       }
       if (hit) out.push(hit);
+      else if (outOfTime) notChecked.push(`${r.pattern}: dynamic route with no sample URL, and the check ran out of time before finding a link to one (add one under "routes" in the config).`);
       else notChecked.push(`${r.pattern}: dynamic route with no sample URL, and no page this check visited links to one (add one under "routes" in the config).`);
     }
   } finally {

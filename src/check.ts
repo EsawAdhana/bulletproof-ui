@@ -153,7 +153,7 @@ export async function runCheck(input: CheckInput): Promise<RunResult> {
     browser = await chromium.launch({ headless: true });
     const login = loadLogin(repo);
     if (found.routes.some((r) => !r.url)) {
-      const s = await findSamples(browser, [before.url, after.url], found.routes, deadline, login);
+      const s = await findSamples(browser, [before.url, after.url], found.routes, deadline, login, found.all);
       found.routes = s.routes;
       result.routes = s.routes;
       result.notChecked.push(...s.notChecked);
