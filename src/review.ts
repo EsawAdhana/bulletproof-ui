@@ -67,7 +67,7 @@ ${r.judge?.error ? `<h2>Judge error</h2><p class="block">${esc(r.judge.error)}</
 ${changedParts
   .map(
     (p) =>
-      `<div class="shot"><p class="where">${esc(p.id)} · ${p.kind} · after page ${p.top}–${p.bottom}px · ${p.pair.changedPercent.toFixed(2)}% of the page changed${p.pair.shift ? ` · content below moved ${p.pair.shift > 0 ? 'down' : 'up'} ${Math.abs(p.pair.shift)}px` : ''}</p><div class="side"><div class="pair labels"><span>Before</span><span>After</span></div><img src="${rel(p.side)}" alt="Before and after, ${esc(p.id)}"></div></div>`,
+      `<div class="shot"><p class="where">${esc(p.id)} · ${p.pair.noBefore ? 'new page, nothing before' : p.kind} · after page ${p.top}–${p.bottom}px · ${p.pair.changedPercent.toFixed(2)}% of the page changed${p.pair.shift ? ` · content below moved ${p.pair.shift > 0 ? 'down' : 'up'} ${Math.abs(p.pair.shift)}px` : ''}</p><div class="side"><div class="pair labels"><span>Before</span><span>After</span></div><img src="${rel(p.side)}" alt="Before and after, ${esc(p.id)}"></div></div>`,
   )
   .join('') || '<p class="muted">No screenshot changed.</p>'}
 

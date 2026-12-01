@@ -305,6 +305,29 @@ describe('end to end on a static site', () => {
   }, 60_000);
 });
 
+describe('end to end on a page that is new in this change', () => {
+  const pages = { pages: ['/index.html', '/about.html', '/new.html'] };
+
+  it('judges a new page on its own instead of skipping it for having no before', async () => {
+    const r = await staticScenario((root) => writeFileSync(join(root, 'new.html'), PAGE('Brand new')), ['new.html'], { cfg: pages });
+    expect(r.notChecked).toEqual([]);
+    const fresh = r.shots.filter((s) => s.route === '/new.html');
+    expect(fresh.flatMap((s) => s.parts.map((p) => p.kind))).toEqual(['added']);
+    expect(r.judge?.reviewed).toEqual(['new-html.phone.light']);
+    expect(readFileSync(join(r.runDir, 'judge-prompt.md'), 'utf8')).toMatch(/did not load before this change/);
+    expect(r.status).toBe('pass');
+  }, 60_000);
+
+  it('blocks a new page that throws or scrolls sideways, since everything on it is new', async () => {
+    const page = PAGE('Brand new').replace('<script src="site.js"></script>', '<div style="width: 900px">Wide</div><script>throw new Error("boom on the new page")</script>');
+    const r = await staticScenario((root) => writeFileSync(join(root, 'new.html'), page), ['new.html'], { cfg: pages });
+    const problems = r.hardFailures.map((f) => f.problem).join('\n');
+    expect(problems).toMatch(/boom on the new page/);
+    expect(problems).toMatch(/scrolls sideways/);
+    expect(r.status).toBe('block');
+  }, 60_000);
+});
+
 describe('end to end through the hook and the CLI', () => {
   function siteRepo(): string {
     const root = makeRepo(SITE);

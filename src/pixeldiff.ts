@@ -327,6 +327,30 @@ export async function diffPair(beforeImg: Tall, afterImg: Tall, outBase: string,
   return { ratio, hunks: marked.map(({ a0, a1, b0, b1 }) => ({ a0, a1, b0, b1 })), parts, overflow, shift };
 }
 
+/**
+ * A page with no before (new in this change, or broken before it): the whole page is
+ * new content, cut into parts the model sees at full size. BEFORE is a blank strip.
+ */
+export async function newPageParts(afterImg: Tall, outBase: string, band: number, maxParts = 8): Promise<PairDiff> {
+  const { width, height } = afterImg;
+  if (!height) return { ratio: 0, hunks: [], parts: [], overflow: null, shift: 0 };
+  const step = maxPartHeight(width);
+  const blank = `${outBase}.blank.png`;
+  await sharp({ create: { width, height: 16, channels: 4, background: { r: 224, g: 224, b: 224, alpha: 1 } } }).png().toFile(blank);
+  const parts: Part[] = [];
+  const windows = Math.ceil(height / step);
+  for (let k = 0; k < Math.min(windows, maxParts); k++) {
+    const top = k * step;
+    const bottom = Math.min(height, top + step);
+    const after = await cropWithBoxes(afterImg, width, top, bottom, [], [], `${outBase}.${k + 1}.after.png`, band);
+    const side = `${outBase}.${k + 1}.side.png`;
+    await sideBySide(blank, after, side);
+    parts.push({ before: blank, after, side, top, bottom, beforeTop: 0, beforeBottom: 0, kind: 'added' });
+  }
+  const overflow = windows > maxParts ? { count: windows - maxParts, fromRow: maxParts * step } : null;
+  return { ratio: 1, hunks: [{ a0: 0, a1: 0, b0: 0, b1: height }], parts, overflow, shift: 0 };
+}
+
 function clipBoxes(boxes: Box[], off: number, step: number): Box[] {
   return boxes
     .map((b) => ({ ...b, y: Math.max(b.y, off) - off, h: Math.min(b.y + b.h, off + step) - Math.max(b.y, off) }))

@@ -10,7 +10,7 @@ import { addedLines, fastChecks, isUiFile, removedText, type CodeFinding } from 
 import { BAND, captureAgain, captureAll, type Shot } from './capture.ts';
 import type { Config } from './config.ts';
 import { startDevServer, type DevServer } from './devserver.ts';
-import { diffPair, type Part } from './pixeldiff.ts';
+import { diffPair, newPageParts, type Part } from './pixeldiff.ts';
 import { readTaste, runJudge, type JudgeFinding, type JudgePart } from './judge.ts';
 import type { Repo } from './repo.ts';
 import { pruneRuns } from './prune.ts';
@@ -37,6 +37,8 @@ export interface ShotPair {
   changedPercent: number;
   /** How far content below the changes moved, in pixels. */
   shift: number;
+  /** Why the page did not load before the change, when it is new (or was broken before); the judge sees all of it. */
+  noBefore?: string;
 }
 
 export interface RunResult {
@@ -242,7 +244,9 @@ export function judgeParts(pairs: ShotPair[]): { distinct: JudgePart[]; withTwin
       before: part.before,
       after: part.after,
       note: [
-        part.kind === 'added' ? 'New content (the dashed line on BEFORE marks where it went in).' : part.kind === 'removed' ? 'Content removed (the dashed line on AFTER marks where it was).' : '',
+        p.noBefore
+          ? `This page did not load before this change (${p.noBefore}), so it is all new: BEFORE is blank. Judge AFTER on its own.`
+          : part.kind === 'added' ? 'New content (the dashed line on BEFORE marks where it went in).' : part.kind === 'removed' ? 'Content removed (the dashed line on AFTER marks where it was).' : '',
         p.shift ? `Content below the changes on this page moved ${p.shift > 0 ? 'down' : 'up'} ${Math.abs(p.shift)}px and is otherwise identical.` : '',
       ]
         .filter(Boolean)
@@ -273,7 +277,7 @@ async function comparePairs(bShots: Shot[], aShots: Shot[], runDir: string, resu
   const byId = new Map(bShots.map((s) => [s.id, s]));
   const pairs: ShotPair[] = [];
   mkdirSync(join(runDir, 'diff'), { recursive: true });
-  const toDiff: [ShotPair, Shot, Shot][] = [];
+  const toDiff: [ShotPair, Shot | null, Shot][] = [];
   for (const a of aShots) {
     const b = byId.get(a.id)!;
     const pair: ShotPair = { id: a.id, route: a.route, viewport: a.viewport, scheme: a.scheme, before: b.bands, after: a.bands, parts: [], changedPercent: 0, shift: 0 };
@@ -288,30 +292,31 @@ async function comparePairs(bShots: Shot[], aShots: Shot[], runDir: string, resu
       result.hardFailures.push({ shot: a.id, problem: `${where} stopped loading: ${a.loadError}`, fix: 'Fix the error so the page loads again.' });
       continue;
     }
-    if (b.loadError) {
-      result.notChecked.push(`${a.id}: the page did not load before the change, so there is nothing to compare against (${b.loadError}).`);
-      continue;
-    }
-    const newErrors = a.consoleErrors.filter((e) => !b.consoleErrors.includes(e));
+    // Nothing to compare with (a page new in this change, or broken before it):
+    // everything on the after page is new, and the judge looks at all of it.
+    if (b.loadError) pair.noBefore = b.loadError;
+    const fresh = !!b.loadError;
+    const newErrors = a.consoleErrors.filter((e) => fresh || !b.consoleErrors.includes(e));
     for (const e of unique(newErrors).slice(0, 3)) {
       result.hardFailures.push({ shot: a.id, problem: `New console error on ${where}: ${e}`, fix: 'Fix the error this change introduced.' });
     }
-    const newFailed = a.failedRequests.filter((r) => !b.failedRequests.includes(r));
+    const newFailed = a.failedRequests.filter((r) => fresh || !b.failedRequests.includes(r));
     for (const r of unique(newFailed).slice(0, 3)) {
       result.hardFailures.push({ shot: a.id, problem: `New failed request on ${where}: ${r}`, fix: 'Make the request succeed or stop making it.' });
     }
-    if (a.overflowX > 1 && b.overflowX <= 1) {
+    if (a.overflowX > 1 && (fresh || b.overflowX <= 1)) {
       result.hardFailures.push({ shot: a.id, problem: `${where} now scrolls sideways by ${a.overflowX}px.`, fix: 'Make the new content fit the screen width (wrap, shrink, or scroll inside its own box).' });
     }
-    const cut = a.cutAt ?? b.cutAt;
+    const cut = a.cutAt ?? (fresh ? null : b.cutAt);
     if (cut != null) result.notChecked.push(`${a.id}: the page is taller than ${cut}px and everything below that was not shot (raise maxShotHeight to check it).`);
-    if (a.bands.length && b.bands.length) toDiff.push([pair, b, a]);
+    if (fresh && a.bands.length) toDiff.push([pair, null, a]);
+    else if (a.bands.length && b.bands.length) toDiff.push([pair, b, a]);
   }
   // A few pairs at a time: each one holds a band of both screenshots in memory.
   for (let i = 0; i < toDiff.length; i += 3) {
     await Promise.all(
       toDiff.slice(i, i + 3).map(async ([pair, b, a]) => {
-        const d = await diffPair(b, a, join(runDir, 'diff', a.id), BAND);
+        const d = b ? await diffPair(b, a, join(runDir, 'diff', a.id), BAND) : await newPageParts(a, join(runDir, 'diff', a.id), BAND);
         pair.parts = d.parts.map((p, k) => ({ ...p, id: d.parts.length > 1 ? `${a.id}#${k + 1}` : a.id }));
         pair.changedPercent = d.ratio * 100;
         pair.shift = d.shift;
