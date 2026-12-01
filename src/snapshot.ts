@@ -92,9 +92,16 @@ export async function materialize(repo: Repo, snapshot: string, dest: string, co
 
   const clones: Promise<void>[] = [];
   for (const entry of readdirSync(repo.root)) {
-    if (entry === '.git' || !copyIgnored.some((p) => matchesGlob(entry, p))) continue;
+    if (entry === '.git' || !copyIgnored.some((p) => !p.includes('/') && matchesGlob(entry, p))) continue;
     if (existsSync(join(dest, entry))) continue;
     clones.push(cloneTree(join(repo.root, entry), join(dest, entry)));
+  }
+  // A path with a slash is one folder inside the repo, e.g. a build script's own build/node_modules.
+  for (const rel of copyIgnored.filter((p) => p.includes('/'))) {
+    const src = join(repo.root, rel);
+    if (rel.split('/').includes('..') || !existsSync(src) || existsSync(join(dest, rel))) continue;
+    mkdirSync(dirname(join(dest, rel)), { recursive: true });
+    clones.push(cloneTree(src, join(dest, rel)));
   }
   await Promise.all(clones);
 

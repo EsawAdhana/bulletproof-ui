@@ -39,7 +39,10 @@ export const Config = z.object({
    * browser's prefers-color-scheme.
    */
   darkSelector: z.string().default(''),
-  /** Ignored top-level entries copied into the before/after copies (copy-on-write where the OS allows). */
+  /**
+   * Ignored files copied into the before/after copies (copy-on-write where the OS allows):
+   * a name or glob matches top-level entries, a path with a slash is one folder, e.g. "build/node_modules".
+   */
   copyIgnored: z.array(z.string()).default(['node_modules', '.env*']),
   maxRoutes: z.number().default(6),
   viewports: z.array(Viewport).default([

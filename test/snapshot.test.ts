@@ -69,6 +69,19 @@ describe('before/after copies', () => {
     rmSync(out, { recursive: true, force: true });
   });
 
+  it('copies an ignored folder inside a tracked one, like a build script\'s own node_modules', async () => {
+    const root = makeRepo({ '.gitignore': 'node_modules\n', 'build/build.mjs': "import 'jsdom';\n" });
+    write(root, { 'build/node_modules/jsdom/index.js': 'export {}\n', 'build/node_modules/.bin/x': '' });
+    const repo = findRepo(root)!;
+    const snap = takeSnapshot(repo, 'n');
+    const out = join(tmpdir(), `bp-nested-${Date.now()}`);
+    await materialize(repo, snap, out, ['node_modules', 'build/node_modules', 'missing/node_modules']);
+    expect(existsSync(join(out, 'build', 'build.mjs'))).toBe(true);
+    expect(existsSync(join(out, 'build', 'node_modules', 'jsdom', 'index.js'))).toBe(true);
+    expect(existsSync(join(out, 'missing'))).toBe(false);
+    rmSync(out, { recursive: true, force: true });
+  });
+
   it('does not count a file edited and then put back as changed', () => {
     const root = makeRepo({ 'a.tsx': 'same\n' });
     const repo = findRepo(root)!;
