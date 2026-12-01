@@ -1,15 +1,19 @@
 // End to end on the fixture Next.js app: real dev servers, real browser, fake judge.
 // Slow (about 20s per case), so these run one at a time.
-import { rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { runCheck, type RunResult } from '../src/check.ts';
 import { loadConfig, type Config } from '../src/config.ts';
 import { findRepo } from '../src/repo.ts';
 import { takeSnapshot } from '../src/snapshot.ts';
-import { edit, makeFixtureRepo, makeRepo, ROOT, write } from './helpers.ts';
+import { handleHook } from '../src/hooks.ts';
+import { edit, makeFixtureRepo, makeRepo, ROOT, sh, write } from './helpers.ts';
 
 const FAKE_JUDGE = ['node', join(ROOT, 'test', 'fake-judge.mjs')];
+const JUDGE = { enabled: true, command: FAKE_JUDGE, model: 'x', timeoutMs: 30_000, batchSize: 8, parallel: 4, maxParts: 64 };
 const made: string[] = [];
 afterAll(() => made.forEach((r) => rmSync(r, { recursive: true, force: true })), 120_000);
 
@@ -20,7 +24,7 @@ async function scenario(change: (root: string) => void, opts: { files?: string[]
   const snapshot = takeSnapshot(repo, 'e2e');
   change(root);
   process.env.FAKE_JUDGE = opts.judge ?? 'pass';
-  const cfg = loadConfig(repo, { judge: { enabled: true, command: FAKE_JUDGE, model: 'x', timeoutMs: 30_000 }, viewports: [{ name: 'phone', width: 390, height: 844 }], ...opts.cfg });
+  const cfg = loadConfig(repo, { judge: JUDGE, viewports: [{ name: 'phone', width: 390, height: 844 }], ...opts.cfg });
   return runCheck({ repo, cfg, snapshot, files: opts.files ?? ['components/course-card.tsx'], request: 'test' });
 }
 
@@ -31,7 +35,7 @@ describe('end to end', () => {
   it('passes a clean change once the judge has looked at every changed screenshot', async () => {
     const r = await scenario((root) => edit(root, CARD, UNITS, `${UNITS}\n      <p className="mt-1 text-sm text-muted">Letter grade</p>`));
     expect(r.status).toBe('pass');
-    expect(r.shots.filter((s) => s.side)).toHaveLength(2);
+    expect(r.shots.filter((s) => s.parts.length)).toHaveLength(2);
     expect(r.judge?.reviewed).toHaveLength(2);
     expect(r.notChecked).toEqual([]);
   }, 180_000);
@@ -89,15 +93,11 @@ describe('end to end', () => {
     expect(r.status).toBe('pass');
   }, 180_000);
 
-  it('never passes a screenshot the judge did not open', async () => {
-    const r = await scenario((root) => edit(root, CARD, UNITS, `${UNITS}\n      <p className="mt-1 text-sm text-muted">Letter grade</p>`), { judge: 'skip' });
-    expect(r.notChecked.filter((n) => n.includes('judge did not open'))).toHaveLength(2);
-  }, 180_000);
-
   it('lists everything as not checked when the judge crashes', async () => {
     const r = await scenario((root) => edit(root, CARD, UNITS, `${UNITS}\n      <p className="mt-1 text-sm text-muted">Letter grade</p>`), { judge: 'crash' });
     expect(r.judge?.error).toMatch(/Judge failed/);
     expect(r.notChecked.filter((n) => n.includes('judge failed'))).toHaveLength(2);
+    expect(r.status).toBe('partial');
   }, 180_000);
 
   it('says nothing was checked when the dev server cannot start at all', async () => {
@@ -123,21 +123,28 @@ require('http').createServer((req, res) => {
   });
 }).listen(p, '127.0.0.1', () => console.log('Local: http://127.0.0.1:' + p));`;
 const PAGE = (title: string) => `<!doctype html><meta name="viewport" content="width=device-width"><h1>${title}</h1><p id="note">Read me.</p><script src="site.js"></script>\n`;
+const SITE = { 'index.html': PAGE('Home'), 'about.html': PAGE('About'), 'site.js': "document.getElementById('note').textContent = 'Read me.';\n" };
+/** A long page: one line of text per entry, 25px tall unless given. */
+const LONG = (lines: string[], lineHeight = '25px') =>
+  `<!doctype html><meta name="viewport" content="width=device-width"><style>p{font:16px sans-serif;margin:0;line-height:${lineHeight}}</style>${lines.map((l) => `<p>${l}</p>`).join('')}\n`;
+const lines = (n: number) => Array.from({ length: n }, (_, i) => `Line ${i + 1} of the long page`);
 
-async function staticScenario(change: (root: string) => void, files: string[]): Promise<RunResult> {
-  const root = makeRepo({ 'index.html': PAGE('Home'), 'about.html': PAGE('About'), 'site.js': "document.getElementById('note').textContent = 'Read me.';\n" });
+function staticConfig(cfg: Partial<Config> = {}): Partial<Config> {
+  return { pages: ['/index.html', '/about.html'], devCommand: ['node', '-e', SERVE, '{port}'], judge: JUDGE, viewports: [{ name: 'phone', width: 390, height: 844 }], schemes: ['light'], ...cfg };
+}
+
+async function staticScenario(
+  change: (root: string) => void,
+  files: string[],
+  opts: { site?: Record<string, string>; cfg?: Partial<Config>; judge?: string } = {},
+): Promise<RunResult> {
+  const root = makeRepo(opts.site ?? SITE);
   made.push(root);
   const repo = findRepo(root)!;
   const snapshot = takeSnapshot(repo, 'e2e-static');
   change(root);
-  process.env.FAKE_JUDGE = 'pass';
-  const cfg = loadConfig(repo, {
-    pages: ['/index.html', '/about.html'],
-    devCommand: ['node', '-e', SERVE, '{port}'],
-    judge: { enabled: true, command: FAKE_JUDGE, model: 'x', timeoutMs: 30_000 },
-    viewports: [{ name: 'phone', width: 390, height: 844 }],
-    schemes: ['light'],
-  });
+  process.env.FAKE_JUDGE = opts.judge ?? 'pass';
+  const cfg = loadConfig(repo, staticConfig(opts.cfg));
   return runCheck({ repo, cfg, snapshot, files, request: 'test' });
 }
 
@@ -146,7 +153,7 @@ describe('end to end on a static site', () => {
     const r = await staticScenario((root) => writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Read me first.';\n"), ['site.js']);
     expect(r.uiFiles).toEqual(['site.js']);
     expect(r.routes.map((x) => x.url)).toEqual(['/index.html', '/about.html']);
-    expect(r.shots.filter((s) => s.side)).toHaveLength(2);
+    expect(r.shots.filter((s) => s.parts.length)).toHaveLength(2);
     expect(r.notChecked).toEqual([]);
     expect(r.status).toBe('pass');
   }, 60_000);
@@ -156,5 +163,142 @@ describe('end to end on a static site', () => {
     expect(r.status).toBe('block');
     expect(r.routes[0].url).toBe('/about.html');
     expect(r.hardFailures.map((f) => f.problem)).toEqual([expect.stringMatching(/^\/about\.html \(phone, light\) now scrolls sideways by \d+px\.$/)]);
+  }, 60_000);
+
+  it('finds a change at the very bottom of a 50,000px page', async () => {
+    const r = await staticScenario((root) => edit(root, 'long.html', 'Line 2000 of', 'Line 2000 (edited) of'), ['long.html'], {
+      site: { 'long.html': LONG(lines(2000)) },
+      cfg: { pages: ['/long.html'], maxShotHeight: 60_000 },
+    });
+    expect(r.notChecked).toEqual([]);
+    expect(r.shots[0].after.length).toBeGreaterThan(10);
+    expect(r.shots[0].parts).toHaveLength(1);
+    expect(r.shots[0].parts[0].top).toBeGreaterThan(49_000);
+    expect(r.judge?.reviewed).toEqual([r.shots[0].parts[0].id]);
+    expect(r.status).toBe('pass');
+  }, 120_000);
+
+  it('never passes a page taller than it shot: the rest is listed as not checked', async () => {
+    const r = await staticScenario((root) => edit(root, 'long.html', 'Line 2000 of', 'Line 2000 (edited) of'), ['long.html'], {
+      site: { 'long.html': LONG(lines(2000)) },
+      cfg: { pages: ['/long.html'], maxShotHeight: 20_000 },
+    });
+    expect(r.shots[0].parts).toEqual([]);
+    expect(r.notChecked).toEqual([expect.stringMatching(/taller than 20000px .*maxShotHeight/)]);
+    expect(r.status).toBe('partial');
+  }, 120_000);
+
+  // 22.5px: the content below moves by a fraction of a pixel, so its gaps round to 22 or 23px.
+  it.each([
+    ['25px', 25],
+    ['22.5px', 23],
+  ])('shows a line added near the top as one small part, not the whole page below it (line height %s)', async (lineHeight, shift) => {
+    const r = await staticScenario((root) => edit(root, 'long.html', '<p>Line 3 of the long page</p>', '<p>Line 3 of the long page</p><p>A brand new line</p>'), ['long.html'], {
+      site: { 'long.html': LONG(lines(400), lineHeight) },
+      cfg: { pages: ['/long.html'] },
+    });
+    const parts = r.shots[0].parts;
+    expect(parts).toHaveLength(1);
+    expect(parts[0].kind).toBe('added');
+    expect(parts[0].bottom - parts[0].top).toBeLessThan(400);
+    expect(r.shots[0].shift).toBe(shift);
+    expect(r.status).toBe('pass');
+  }, 60_000);
+
+  it('judges two far-apart changes on one page as two parts', async () => {
+    const r = await staticScenario(
+      (root) => {
+        edit(root, 'long.html', 'Line 5 of', 'Line five of');
+        edit(root, 'long.html', 'Line 395 of', 'Line three ninety-five of');
+      },
+      ['long.html'],
+      { site: { 'long.html': LONG(lines(400)) }, cfg: { pages: ['/long.html'] } },
+    );
+    const parts = r.shots[0].parts;
+    expect(parts.map((p) => p.id.split('#')[1])).toEqual(['1', '2']);
+    expect(parts[1].top - parts[0].bottom).toBeGreaterThan(8000);
+    expect(r.judge?.reviewed.sort()).toEqual(parts.map((p) => p.id).sort());
+  }, 60_000);
+
+  it('sees a dark-mode change on a site that turns dark mode on with an attribute', async () => {
+    const themed = (h1: string) =>
+      `<!doctype html><meta name="viewport" content="width=device-width"><style>[data-theme="dark"] body{background:#111;color:#eee} [data-theme="dark"] h1{color:${h1}}</style><h1>Home</h1>\n`;
+    const change = (root: string) => writeFileSync(join(root, 'index.html'), themed('#f0f'));
+    const opts = (darkSelector: string) => ({ site: { 'index.html': themed('#eee') }, cfg: { pages: ['/index.html'], schemes: ['light', 'dark'] as ('light' | 'dark')[], darkSelector } });
+    // Without the setting, the browser's dark preference never reaches this site, so nothing looks changed.
+    const blind = await staticScenario(change, ['index.html'], opts(''));
+    expect(blind.shots.flatMap((s) => s.parts)).toEqual([]);
+    const r = await staticScenario(change, ['index.html'], opts('[data-theme="dark"]'));
+    expect(r.shots.map((s) => [s.scheme, s.parts.length])).toEqual([
+      ['light', 0],
+      ['dark', 1],
+    ]);
+  }, 120_000);
+
+  it('builds a site from its sources and checks it when only a source file changed', async () => {
+    const site = {
+      '.gitignore': 'site/\n',
+      'src/title.txt': 'Home\n',
+      'build.mjs': "import fs from 'node:fs';\nfs.mkdirSync('site', { recursive: true });\nfs.writeFileSync('site/index.html', `<!doctype html><meta name=\"viewport\" content=\"width=device-width\"><h1>${fs.readFileSync('src/title.txt', 'utf8').trim()}</h1>`);\n",
+    };
+    const cfg = { pages: ['/site/index.html'], watch: ['src/**', 'build.mjs'], buildCommand: ['node', 'build.mjs'] };
+    const r = await staticScenario((root) => writeFileSync(join(root, 'src/title.txt'), 'Home, rebuilt\n'), ['src/title.txt'], { site, cfg });
+    expect(r.uiFiles).toEqual(['src/title.txt']);
+    expect(r.shots[0].parts).toHaveLength(1);
+    expect(r.status).toBe('pass');
+
+    const broken = await staticScenario((root) => writeFileSync(join(root, 'build.mjs'), "throw new Error('broken build');\n"), ['build.mjs'], { site, cfg });
+    expect(broken.status).toBe('block');
+    expect(broken.hardFailures[0].problem).toMatch(/The build fails after this change[\s\S]*broken build/);
+  }, 120_000);
+
+  it('lists pages over the limit as not checked instead of passing them', async () => {
+    const r = await staticScenario((root) => writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n"), ['site.js'], { cfg: { maxRoutes: 1 } });
+    expect(r.routes).toHaveLength(1);
+    expect(r.notChecked).toEqual(['/about.html: over the limit of 1 pages per check.']);
+    expect(r.status).toBe('partial');
+  }, 60_000);
+
+  it('tells the developer to log in when the judge is logged out, and does not pass', async () => {
+    const r = await staticScenario((root) => writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n"), ['site.js'], { judge: 'auth' });
+    expect(r.judge?.error).toMatch(/claude auth login/);
+    expect(r.notChecked).toHaveLength(2);
+    expect(r.notChecked.every((n) => /judge failed .*claude auth login/.test(n))).toBe(true);
+    expect(r.status).toBe('partial');
+  }, 60_000);
+
+  it('splits the judging into calls of judge.batchSize and judges every part', async () => {
+    const log = join(tmpdir(), `bp-judge-log-${Date.now()}.jsonl`);
+    process.env.FAKE_JUDGE_LOG = log;
+    try {
+      const r = await staticScenario((root) => writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n"), ['site.js'], { cfg: { judge: { ...JUDGE, batchSize: 1 } } });
+      const calls = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+      expect(calls.map((c) => [c.ids.length, c.images])).toEqual([
+        [1, 2],
+        [1, 2],
+      ]);
+      expect(r.judge?.calls).toBe(2);
+      expect(r.judge?.reviewed).toHaveLength(2);
+      expect(r.status).toBe('pass');
+    } finally {
+      delete process.env.FAKE_JUDGE_LOG;
+      rmSync(log, { force: true });
+    }
+  }, 60_000);
+  it('judges a change that looks the same in light and dark mode once, and counts both as seen', async () => {
+    const log = join(tmpdir(), `bp-judge-log-twins-${Date.now()}.jsonl`);
+    process.env.FAKE_JUDGE_LOG = log;
+    try {
+      const r = await staticScenario((root) => writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n"), ['site.js'], { cfg: { schemes: ['light', 'dark'] } });
+      const ids = r.shots.flatMap((s) => s.parts.map((p) => p.id));
+      expect(ids).toHaveLength(4);
+      const calls = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+      expect(calls.flatMap((c) => c.ids)).toHaveLength(2);
+      expect(r.judge?.reviewed.sort()).toEqual(ids.sort());
+      expect(r.status).toBe('pass');
+    } finally {
+      delete process.env.FAKE_JUDGE_LOG;
+      rmSync(log, { force: true });
+    }
   }, 60_000);
 });

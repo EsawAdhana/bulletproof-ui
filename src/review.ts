@@ -19,12 +19,12 @@ export function writeReview(r: RunResult): string {
     ...(r.judge?.findings ?? []).filter((f) => f.severity === 'unsure').map((f) => ({ where: f.shot, problem: f.problem, fix: f.fix })),
     ...r.codeFindings.filter((f) => f.severity === 'warn').map((f) => ({ where: `${f.file}:${f.line}`, problem: f.problem, fix: f.fix })),
   ];
-  const verdict = r.status === 'block' ? 'Sent back to the agent' : r.notChecked.length ? 'Passed what it checked' : 'Passed';
+  const verdict = r.status === 'block' ? 'Sent back to the agent' : r.status === 'partial' ? 'Passed what it checked' : 'Passed';
   const item = (f: { kind?: string; where: string; problem: string; fix: string }) =>
     `<li><span class="where">${f.kind ? `${esc(f.kind)} · ` : ''}${esc(f.where)}</span><p>${prose(f.problem)}</p><p class="fix">Fix: ${prose(f.fix)}</p></li>`;
   const when = new Date(r.startedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-  const changedShots = r.shots.filter((s) => s.side);
-  const sameShots = r.shots.filter((s) => s.before && s.after && !s.side);
+  const changedParts = r.shots.flatMap((s) => s.parts.map((p) => ({ ...p, pair: s })));
+  const sameShots = r.shots.filter((s) => s.before.length && s.after.length && !s.parts.length);
 
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,16 +63,16 @@ ${r.notChecked.length ? `<ul>${r.notChecked.map((n) => `<li><p>${esc(n)}</p></li
 ${r.judge?.summary ? `<h2>Judge's summary</h2><p>${esc(r.judge.summary)}</p>` : ''}
 ${r.judge?.error ? `<h2>Judge error</h2><p class="block">${esc(r.judge.error)}</p>` : ''}
 
-<h2>Changed screenshots (${changedShots.length})</h2>
-${changedShots
+<h2>Changed parts (${changedParts.length})</h2>
+${changedParts
   .map(
-    (s) =>
-      `<div class="shot"><p class="where">${esc(s.id)} · ${s.changedPercent.toFixed(2)}% changed · changes outlined in red</p><div class="side"><div class="pair labels"><span>Before</span><span>After</span></div><img src="${rel(s.side)}" alt="Before and after, ${esc(s.id)}"></div></div>`,
+    (p) =>
+      `<div class="shot"><p class="where">${esc(p.id)} · ${p.kind} · after page ${p.top}–${p.bottom}px · ${p.pair.changedPercent.toFixed(2)}% of the page changed${p.pair.shift ? ` · content below moved ${p.pair.shift > 0 ? 'down' : 'up'} ${Math.abs(p.pair.shift)}px` : ''}</p><div class="side"><div class="pair labels"><span>Before</span><span>After</span></div><img src="${rel(p.side)}" alt="Before and after, ${esc(p.id)}"></div></div>`,
   )
   .join('') || '<p class="muted">No screenshot changed.</p>'}
 
 <h2>Unchanged screenshots (${sameShots.length})</h2>
-${sameShots.map((s) => `<div class="shot"><p class="where">${esc(s.id)}</p><div class="pair labels"><span>Before</span><span>After</span></div><div class="pair"><img src="${rel(s.before)}" alt="Before"><img src="${rel(s.after)}" alt="After"></div></div>`).join('') || '<p class="muted">None.</p>'}
+${sameShots.map((s) => `<div class="shot"><p class="where">${esc(s.id)}${s.after.length > 1 ? ` · top ${s.after.length > 1 ? 'band' : ''} of ${s.after.length}` : ''}</p><div class="pair labels"><span>Before</span><span>After</span></div><div class="pair"><img src="${rel(s.before[0])}" alt="Before"><img src="${rel(s.after[0])}" alt="After"></div></div>`).join('') || '<p class="muted">None.</p>'}
 </main></body></html>`;
   const file = join(r.runDir, 'review.html');
   writeFileSync(file, html);

@@ -79,9 +79,12 @@ function describeTool(name: string, input: any): string {
   return name;
 }
 
+/** The before | after image of a pair: its first changed part (alpha runs stored one `side` image per pair). */
+const sideOf = (s: RunResult['shots'][number]): string | null => s.parts?.[0]?.side ?? (s as unknown as { side?: string | null }).side ?? null;
+
 /** The pair a viewer can actually read: the one the first finding names, else the most-changed phone shot. */
 function pickShot(run: RunResult) {
-  const changed = run.shots.filter((s) => s.side).sort((a, b) => b.changedPercent - a.changedPercent);
+  const changed = run.shots.filter((s) => sideOf(s)).sort((a, b) => b.changedPercent - a.changedPercent);
   const named = (run.judge?.findings ?? []).map((f) => f.shot);
   return changed.find((s) => named.includes(s.id) && s.viewport === 'phone') ?? changed.find((s) => s.viewport === 'phone') ?? changed[0];
 }
@@ -175,7 +178,7 @@ async function main() {
        <p class="sub small">${work.length} tool call${work.length === 1 ? '' : 's'}${work.length > 12 ? ', last 12 shown' : ''}. Then the agent says it's done.</p></div>`,
       Math.min(9000, 3500 + work.length * 250),
     );
-    const changed = run.shots.filter((s) => s.side).sort((a, b) => b.changedPercent - a.changedPercent);
+    const changed = run.shots.filter((s) => sideOf(s)).sort((a, b) => b.changedPercent - a.changedPercent);
     scene(
       `<div class="col"><p class="kicker">Stop hook · Bulletproof checks</p>
        <div class="steps">
@@ -189,7 +192,8 @@ async function main() {
       6000,
     );
     const top = pickShot(run);
-    const img = top ? await asset(top.side, `run${i}-${basename(top.side!)}`) : null;
+    const topSide = top ? sideOf(top) : null;
+    const img = topSide ? await asset(topSide, `run${i}-${basename(topSide)}`) : null;
     if (run.status === 'block') {
       const lines = findingLines(run);
       scene(

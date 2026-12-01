@@ -4,7 +4,6 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Browser, BrowserContext } from 'playwright';
-import sharp from 'sharp';
 import type { Config } from './config.ts';
 import type { Route } from './routes.ts';
 
@@ -14,8 +13,17 @@ export interface Shot {
   url: string;
   viewport: string;
   scheme: 'light' | 'dark';
-  /** Absolute path, or null when the page could not be loaded. */
-  file: string | null;
+  /**
+   * The page top to bottom as PNG bands of at most BAND pixels each (absolute paths),
+   * or empty when the page could not be loaded. Bands, not one image: Chromium returns
+   * blank pixels below about 40,000px in a single full-page screenshot.
+   */
+  bands: string[];
+  /** Full page size in CSS pixels, as shot (height stops at maxShotHeight). */
+  width: number;
+  height: number;
+  /** Set when the page is taller than maxShotHeight: everything below this was not shot. */
+  cutAt: number | null;
   loadError: string | null;
   consoleErrors: string[];
   failedRequests: string[];
@@ -33,6 +41,9 @@ export function shotId(route: string, viewport: string, scheme: string): string 
 const HIDE_DEV_UI = 'nextjs-portal, [data-nextjs-toast], #__next-build-watcher { display: none !important; }';
 
 type Viewport = Config['viewports'][number];
+
+/** Height of one screenshot band. Small enough to diff in memory, far below Chromium's limit. */
+export const BAND = 4000;
 
 function newContext(browser: Browser, vp: Viewport, scheme: 'light' | 'dark'): Promise<BrowserContext> {
   return browser.newContext({
@@ -95,7 +106,7 @@ async function captureOne(
   deadline: number,
 ): Promise<Shot> {
   const id = shotId(route.pattern, viewport, scheme);
-  const shot: Shot = { id, route: route.pattern, url: route.url, viewport, scheme, file: null, loadError: null, consoleErrors: [], failedRequests: [], overflowX: 0 };
+  const shot: Shot = { id, route: route.pattern, url: route.url, viewport, scheme, bands: [], width: 0, height: 0, cutAt: null, loadError: null, consoleErrors: [], failedRequests: [], overflowX: 0 };
   const left = deadline - Date.now();
   if (left < 5000) {
     shot.loadError = 'Ran out of time before this page.';
@@ -115,35 +126,66 @@ async function captureOne(
     if (res.status() >= 400 && !res.url().includes('/__nextjs')) shot.failedRequests.push(`${res.request().method()} ${normalize(res.url(), origin)} (${res.status()})`);
   });
   try {
+    if (scheme === 'dark' && cfg.darkSelector) await page.addInitScript(applyDarkSelector, cfg.darkSelector);
     await page.clock.setFixedTime(new Date(cfg.fixedTime));
     const res = await page.goto(baseUrl + route.url, { waitUntil: 'load', timeout: Math.min(90_000, left) });
     if (res && res.status() >= 400) shot.loadError = `Page returned HTTP ${res.status()}.`;
     await page.waitForLoadState('networkidle', { timeout: Math.min(10_000, Math.max(1000, deadline - Date.now())) }).catch(() => {});
     await page.addStyleTag({ content: HIDE_DEV_UI });
+    if (scheme === 'dark' && cfg.darkSelector) await page.evaluate(applyDarkSelector, cfg.darkSelector);
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(400);
     // Compare with the device width, not window.innerWidth: a phone browser zooms out
     // to fit wide content, which grows innerWidth and hides the overflow.
     const deviceWidth = page.viewportSize()!.width;
     shot.overflowX = await page.evaluate((w) => Math.max(0, document.documentElement.scrollWidth - w), deviceWidth);
-    const png = await page.screenshot({
-      fullPage: true,
-      animations: 'disabled',
-      caret: 'hide',
-      mask: cfg.mask.map((s) => page.locator(s)),
-    });
-    const file = join(outDir, `${id}.png`);
-    const meta = await sharp(png).metadata();
-    await sharp(png)
-      .extract({ left: 0, top: 0, width: meta.width!, height: Math.min(meta.height!, cfg.maxShotHeight) })
-      .toFile(file);
-    shot.file = file;
+    const size = await page.evaluate(() => ({
+      w: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth ?? 0),
+      h: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0),
+    }));
+    shot.width = Math.min(Math.max(size.w, deviceWidth), deviceWidth * 4);
+    shot.height = Math.min(size.h, cfg.maxShotHeight);
+    if (size.h > cfg.maxShotHeight) shot.cutAt = cfg.maxShotHeight;
+    const mask = cfg.mask.map((s) => page.locator(s));
+    for (let y = 0, i = 0; y < shot.height; y += BAND, i++) {
+      const file = join(outDir, `${id}.${i}.png`);
+      await page.screenshot({
+        path: file,
+        fullPage: true,
+        clip: { x: 0, y, width: shot.width, height: Math.min(BAND, shot.height - y) },
+        animations: 'disabled',
+        caret: 'hide',
+        mask,
+      });
+      shot.bands.push(file);
+    }
   } catch (e: any) {
     shot.loadError = String(e?.message ?? e).split('\n')[0];
   } finally {
     await page.close();
   }
   return shot;
+}
+
+/**
+ * Turns on an app's own dark mode: '.dark' adds a class to <html>, '[data-theme="dark"]'
+ * sets an attribute. Runs before the page's own scripts (when <html> may not exist
+ * yet) and again after load, in case the app's script set its own default.
+ */
+export function applyDarkSelector(selector: string): void {
+  const set = (root: Element) => {
+    const cls = /^\.([\w-]+)$/.exec(selector);
+    if (cls) return root.classList.add(cls[1]);
+    const attr = /^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(selector);
+    if (attr) root.setAttribute(attr[1], attr[2] ?? '');
+  };
+  if (document.documentElement) return set(document.documentElement);
+  const watch = new MutationObserver(() => {
+    if (!document.documentElement) return;
+    set(document.documentElement);
+    watch.disconnect();
+  });
+  watch.observe(document, { childList: true });
 }
 
 /** Strips the per-copy port so the same error in both copies compares equal. */
