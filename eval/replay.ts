@@ -1,7 +1,10 @@
 // Replays today's pixel diff and judge over the screenshots of past runs, so a
 // change to either can be measured against what the judge said at the time.
 //
-//   node eval/replay.ts [--out eval/results/<name>] [--model sonnet] [--all] [--only <run id>]
+//   node eval/replay.ts [--out eval/results/<name>] [--model sonnet] [--all] [--only <run id>] [--focus eval/results/<name>]
+//
+// --focus judges only the parts an earlier replay blocked on, to compare two prompts on
+// the findings that were labeled, for a fraction of a full replay's cost.
 //
 // Reads eval/data/<project>/<run>/{run.json,before,after,session.diff} (copies of
 // real runs, kept out of git) and writes one JSON file per run under --out.
@@ -63,7 +66,18 @@ function local(runDir: string, side: 'before' | 'after', paths: string | string[
   return ([] as string[]).concat(paths ?? []).map((p) => join(runDir, side, basename(p))).filter((p) => existsSync(p));
 }
 
-export async function replay(project: string, run: string, out: string, cfg: Config): Promise<Replay> {
+/** Part ids an earlier replay blocked on, per run; a finding on a screenshot id covers all its parts. */
+export function focusParts(dir: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x.includes('--'))) {
+    const r: Replay = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    const ids = [...new Set(r.new.filter((x) => x.severity === 'block').map((x) => x.shot))];
+    if (ids.length) out.set(`${r.project}/${r.run}`, ids);
+  }
+  return out;
+}
+
+export async function replay(project: string, run: string, out: string, cfg: Config, focus?: string[]): Promise<Replay> {
   const runDir = join(DATA, project, run);
   const old = JSON.parse(readFileSync(join(runDir, 'run.json'), 'utf8'));
   const work = join(out, project, run);
@@ -80,7 +94,8 @@ export async function replay(project: string, run: string, out: string, cfg: Con
     });
   }
   const { distinct, withTwins } = judgeParts(pairs);
-  const toJudge = distinct.slice(0, cfg.judge.maxParts);
+  const wanted = (id: string) => !focus || focus.some((f) => id === f || id.startsWith(`${f}#`));
+  const toJudge = distinct.filter((p) => wanted(p.id)).slice(0, cfg.judge.maxParts);
   const diff = existsSync(join(runDir, 'session.diff')) ? readFileSync(join(runDir, 'session.diff'), 'utf8') : '';
   const started = Date.now();
   const j = toJudge.length
@@ -118,16 +133,17 @@ export function blockedRuns(all: boolean): { project: string; run: string }[] {
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { out: { type: 'string' }, model: { type: 'string', default: 'sonnet' }, all: { type: 'boolean', default: false }, only: { type: 'string' } } });
+  const { values } = parseArgs({ options: { out: { type: 'string' }, model: { type: 'string', default: 'sonnet' }, all: { type: 'boolean', default: false }, only: { type: 'string' }, focus: { type: 'string' } } });
+  const focus = values.focus ? focusParts(resolve(values.focus)) : null;
   const out = resolve(values.out ?? join(EVAL, 'results', new Date().toISOString().slice(0, 10)));
   const cfg = Config.parse({ judge: { model: values.model } });
-  const runs = blockedRuns(values.all!).filter((r) => !values.only || r.run === values.only);
+  const runs = blockedRuns(values.all!).filter((r) => (!values.only || r.run === values.only) && (!focus || focus.has(`${r.project}/${r.run}`)));
   process.stdout.write(`Replaying ${runs.length} run(s) into ${out}\n`);
   for (const [i, { project, run }] of runs.entries()) {
     const file = join(out, `${project}--${run}.json`);
     // Resumable: a finished run is not judged again.
     if (existsSync(file)) continue;
-    const r = await replay(project, run, out, cfg);
+    const r = await replay(project, run, out, cfg, focus?.get(`${project}/${run}`));
     writeFileSync(file, JSON.stringify(r, null, 2));
     process.stdout.write(`${i + 1}/${runs.length} ${project} ${run}: ${r.old.length} old, ${r.new.filter((f) => f.severity === 'block').length} new block finding(s), ${r.judged} part(s), ${r.error ?? 'ok'}\n`);
   }

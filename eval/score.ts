@@ -4,6 +4,8 @@
 //
 //   node eval/score.ts prep  [--dir eval/results/<name>]   writes labeling.json (blind) and key.json
 //   node eval/score.ts score [--dir ...] [--labels file]   writes RESULTS.md from labels.json
+//   node eval/score.ts compare --dir <focused replay> --base <labeled replay>
+//     for each part the labeled replay blocked on, whether the focused replay still blocks it
 //
 // labels.json maps a finding id to {"label": "real" | "false" | "unsure", "why": "..."}.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -145,9 +147,44 @@ function score(dir: string, labelsFile: string): void {
   process.stdout.write(lines.slice(0, 12).join('\n') + '\n');
 }
 
+/**
+ * Parts the labeled replay blocked on, grouped as real (any real finding on the part) or
+ * false (every finding on it false), and how many the focused replay still blocks.
+ */
+function compare(dir: string, base: string, labelsFile: string): void {
+  const labels: Record<string, Label> = JSON.parse(readFileSync(labelsFile, 'utf8'));
+  const after = new Map(load(dir).map((r) => [`${r.project}/${r.run}`, r]));
+  const rows: { part: string; label: string; still: boolean; now: string }[] = [];
+  for (const r of load(base)) {
+    const focused = after.get(`${r.project}/${r.run}`);
+    if (!focused) continue;
+    const byPart = new Map<string, string[]>();
+    for (const f of r.new.filter((x) => x.severity === 'block')) {
+      const id = createHash('sha1').update(`${r.project}/${r.run}/${shotOf(f.shot)}/${f.problem}`).digest('hex').slice(0, 10);
+      const l = labels[id]?.label;
+      if (l) byPart.set(f.shot, [...(byPart.get(f.shot) ?? []), l]);
+    }
+    for (const [part, ls] of byPart) {
+      const label = ls.includes('real') ? 'real' : ls.every((l) => l === 'false') ? 'false' : 'unsure';
+      const same = (s: string) => s === part || shotOf(s) === part || s === shotOf(part);
+      const hits = focused.new.filter((f) => same(f.shot));
+      rows.push({ part: `${r.project} ${r.run.slice(0, 16)} ${part}`, label, still: hits.some((f) => f.severity === 'block'), now: hits.map((f) => f.severity).join('+') || 'none' });
+    }
+  }
+  const count = (label: string) => {
+    const mine = rows.filter((x) => x.label === label);
+    return `${mine.filter((x) => x.still).length} of ${mine.length}`;
+  };
+  const cost = [...after.values()].reduce((n, r) => n + (r.costUsd ?? 0), 0);
+  const lines = [`Still blocked: real ${count('real')}, false ${count('false')}, unsure ${count('unsure')}. Judge cost $${cost.toFixed(2)} as the CLI reports it.`, ''];
+  for (const x of rows) lines.push(`${x.label.padEnd(6)} ${x.still ? 'block  ' : 'cleared'} (${x.now})  ${x.part}`);
+  process.stdout.write(lines.join('\n') + '\n');
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
-const { values } = parseArgs({ args: rest, options: { dir: { type: 'string' }, labels: { type: 'string' } } });
+const { values } = parseArgs({ args: rest, options: { dir: { type: 'string' }, labels: { type: 'string' }, base: { type: 'string' } } });
 const dir = resolve(values.dir ?? join(EVAL, 'results', readdirSync(join(EVAL, 'results')).sort().pop()!));
 if (cmd === 'prep') prep(dir);
 else if (cmd === 'score') score(dir, values.labels ?? join(dir, 'labels.json'));
-else process.stdout.write('Usage: node eval/score.ts prep|score [--dir eval/results/<name>] [--labels file]\n');
+else if (cmd === 'compare' && values.base) compare(dir, resolve(values.base), values.labels ?? join(resolve(values.base), 'labels.json'));
+else process.stdout.write('Usage: node eval/score.ts prep|score [--dir eval/results/<name>] [--labels file], or compare --dir <focused> --base <labeled>\n');
