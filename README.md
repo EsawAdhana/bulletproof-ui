@@ -68,6 +68,7 @@ since, and otherwise against `HEAD`. `--base <ref>` picks another starting point
 | Check | How | Blocks? |
 |---|---|---|
 | One-off sizes and colors (`text-[14px]`, `#2563eb`), inline styles, `!important` | Plain code check on the added lines | Yes |
+| Tailwind default colors (`bg-blue-500`) in an app with its own theme colors, unless the app already uses that color | Plain code check against the theme | Yes |
 | Plain `<button>`, `<input>`... where the app has its own component | Plain code check against `components/ui` | Yes |
 | Console errors, failed requests, pages that stop loading | Real browser, new in "after" only | Yes |
 | Pages that scroll sideways on a phone | Real browser | Yes |

@@ -15,7 +15,8 @@ file is how to work on the code.
    edits are never checked or blamed.
 3. **Stop** (`src/check.ts` `runCheck`):
    - `src/checks.ts`: plain code checks on added lines (one-off values, hard-coded
-     colors, inline styles, plain elements the app wraps, `!important`).
+     colors, inline styles, plain elements the app wraps, `!important`, Tailwind
+     default colors in an app with its own).
    - `src/snapshot.ts` `materialize`: build `before/` and `after/` copies in the
      temp dir, cloning `node_modules` and `.env*` copy-on-write. A static site's
      `buildCommand` then runs in both copies; a build that only fails after blocks.

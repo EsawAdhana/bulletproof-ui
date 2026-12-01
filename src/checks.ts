@@ -1,8 +1,9 @@
 // Plain-code checks on the lines the session added. No model involved: new UI
 // code must use the app's theme values and its own components.
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join, matchesGlob } from 'node:path';
 import type { Config } from './config.ts';
+import { tryGit } from './repo.ts';
 
 export interface AddedLine {
   file: string;
@@ -94,6 +95,13 @@ const IMPORTANT_CSS = /!important/;
 // because the same shape outside one is JavaScript's "not" (!hasOpenSeat(...)).
 const IMPORTANT_TW = /(?<=^|[\s"'`])(?:[a-z0-9-]+:)*!-?[a-z][\w-]*/g;
 const SUPPRESS = /eslint-disable|@ts-ignore|@ts-expect-error|stylelint-disable|biome-ignore/;
+// A color class from Tailwind's default palette (bg-blue-500, dark:text-sky-400/50).
+const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
+const DEFAULT_COLOR = new RegExp(
+  `(?<![\\w-])(?:[a-z0-9-]+:)*!?(?:bg|text|border(?:-[xytrbl])?|ring(?:-offset)?|outline|decoration|divide|from|via|to|fill|stroke|shadow|accent|caret|placeholder)-(${PALETTE})-(?:50|[1-9]00|950)(?:/\\d+)?(?![\\w-])`,
+  'g',
+);
+const BUILT_IN = new Set(['white', 'black', 'transparent', 'current', 'inherit', 'currentColor']);
 
 /** Plain HTML elements the app already wraps, keyed by the primitive's file name. */
 const PRIMITIVES: Record<string, string[]> = {
@@ -119,6 +127,76 @@ export function availablePrimitives(root: string, cfg: Config): Map<string, stri
   return found;
 }
 
+export interface AppColors {
+  /** Color names the app's theme defines (brand, cardinal-red, primary). */
+  own: string[];
+  /** Default palettes the theme redefines, so they are the app's own (blue when it sets --color-blue-500). */
+  redefined: Set<string>;
+  /** Default palettes the app's code already uses, not counting the lines this change added. */
+  used: Set<string>;
+}
+
+/** Top-level keys of every `colors: { ... }` object in a Tailwind config. */
+function configColorKeys(text: string): string[] {
+  const keys: string[] = [];
+  for (const m of text.matchAll(/\bcolors\s*:\s*\{/g)) {
+    let depth = 1;
+    let top = '';
+    let quote: string | null = null;
+    for (let i = m.index + m[0].length; i < text.length && depth > 0; i++) {
+      const c = text[i];
+      if (quote) {
+        if (c === '\\') i++;
+        else if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === '`') quote = c;
+      else if (c === '{') depth++;
+      else if (c === '}') depth--;
+      if (depth === 1 && c !== '}') top += c;
+    }
+    for (const k of top.matchAll(/(?:^|[,{\s])(?:'([^']+)'|"([^"]+)"|([A-Za-z_$][\w$-]*))\s*:/g)) keys.push(k[1] ?? k[2] ?? k[3]);
+  }
+  return keys;
+}
+
+/** What the app's own theme says about colors. Null when it defines none, so the default palette is its palette. */
+export function appColors(root: string, cfg: Config, added: AddedLine[] = []): AppColors | null {
+  const files = (tryGit(root, ['ls-files', '-co', '--exclude-standard']) ?? '').split('\n').filter(Boolean);
+  const read = (f: string) => {
+    try {
+      return statSync(join(root, f)).size < 512_000 ? readFileSync(join(root, f), 'utf8') : '';
+    } catch {
+      return '';
+    }
+  };
+  const names = new Set<string>();
+  for (const f of files.filter((f) => cfg.themeFiles.some((p) => matchesGlob(f, p)))) {
+    const text = read(f);
+    if (/\.(s?css)$/.test(f)) for (const m of text.matchAll(/--color-([\w-]+)\s*:/g)) names.add(m[1]);
+    else for (const k of configColorKeys(text)) names.add(k);
+  }
+  const family = new RegExp(`^(${PALETTE})(?:-\\d+)?$`);
+  const redefined = new Set([...names].map((n) => family.exec(n)?.[1]).filter((x): x is string => !!x));
+  const own = [...names].filter((n) => !family.test(n) && !BUILT_IN.has(n) && n !== '*' && n !== 'DEFAULT');
+  if (!own.length) return null;
+
+  const addedHere = new Map<string, Set<string>>();
+  for (const l of added) addedHere.set(l.file, (addedHere.get(l.file) ?? new Set()).add(l.text.trim()));
+  const used = new Set<string>();
+  const code = (f: string) => (isUiFile(f, cfg) || /\.(m?[jt]s)$/.test(f)) && !cfg.uiExclude.some((p) => matchesGlob(f, p));
+  for (const f of files.filter(code)) {
+    const text = read(f);
+    if (!DEFAULT_COLOR.test(text)) continue;
+    DEFAULT_COLOR.lastIndex = 0;
+    const mine = addedHere.get(f);
+    for (const line of text.split('\n')) {
+      if (mine?.has(line.trim())) continue;
+      for (const m of line.matchAll(DEFAULT_COLOR)) used.add(m[1]);
+    }
+  }
+  DEFAULT_COLOR.lastIndex = 0;
+  return { own, redefined, used };
+}
+
 export function fastChecks(lines: AddedLine[], root: string, cfg: Config, removed: Map<string, string> = new Map()): CodeFinding[] {
   const primitives = availablePrimitives(root, cfg);
   const findings: CodeFinding[] = [];
@@ -128,6 +206,7 @@ export function fastChecks(lines: AddedLine[], root: string, cfg: Config, remove
   // A static site's build can inline its theme CSS into every page's <style>. Those
   // copies are the theme's own lines, not new raw values on the page.
   const themeAdded = new Set(lines.filter((l) => inTheme(l.file)).map((l) => l.text.trim()).filter(Boolean));
+  let colors: AppColors | null | undefined;
 
   for (const l of lines) {
     if (!isUiFile(l.file, cfg)) continue;
@@ -159,6 +238,21 @@ export function fastChecks(lines: AddedLine[], root: string, cfg: Config, remove
       });
     }
     if (isPrimitive) continue;
+
+    const palette = [...code.matchAll(DEFAULT_COLOR)].filter((m) => (isCss ? /@apply\b/.test(code) : insideString(code, m.index)) && !wasThere(m[0]));
+    if (palette.length) {
+      colors ??= appColors(root, cfg, lines);
+      const strays = colors ? palette.filter((m) => !colors!.redefined.has(m[1]) && !colors!.used.has(m[1])) : [];
+      if (strays.length) {
+        const fams = [...new Set(strays.map((m) => m[1]))];
+        push(l, {
+          rule: 'default-palette',
+          severity: 'block',
+          problem: `${strays.map((m) => `\`${m[0]}\``).join(', ')} ${strays.length > 1 ? 'are' : 'is'} from Tailwind's default palette. This app has its own colors and uses no ${fams.join(' or ')} anywhere else.`,
+          fix: `Use one of the theme's colors instead (${colors!.own.slice(0, 8).join(', ')}), or add this color to the theme.`,
+        });
+      }
+    }
 
     for (const m of code.matchAll(ARBITRARY)) {
       if (wasThere(m[0])) continue;

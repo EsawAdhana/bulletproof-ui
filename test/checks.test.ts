@@ -147,3 +147,57 @@ describe('static sites', () => {
     expect(found([{ file: 'build/guide.css', text: theme }, { file: 'components/card.css', text: theme }])).toEqual(['components/card.css:hard-coded-color']);
   });
 });
+
+describe("Tailwind's default palette in an app with its own colors", () => {
+  // The alpha demo's bypass: bg-blue-500 passed on Stanford Root, whose theme has its own brand red.
+  const v3 = makeRepo({
+    'tailwind.config.ts': "export default { theme: { extend: { colors: { 'cardinal-red': { DEFAULT: '#8C1515' }, primary: 'hsl(var(--primary))', muted: 'hsl(var(--muted))' } } } };\n",
+    'src/app/page.tsx': '<span className="text-emerald-600">Open</span>\n',
+  });
+  const v4 = makeRepo({ 'app/globals.css': '@import "tailwindcss";\n@theme {\n  --color-brand: #8c1515;\n  --color-ink: #1c1917;\n}\n' });
+  const check = (repo: string, code: string, removed = new Map<string, string>()) =>
+    fastChecks([{ file: 'src/app/card.tsx', line: 1, text: code }], repo, Config.parse({}), removed);
+
+  it.each([
+    ['a Tailwind 3 config', v3, '<button className="bg-blue-500 hover:bg-blue-600">'],
+    ['a Tailwind 4 @theme', v4, '<p className="text-indigo-700">'],
+    ['a variant with opacity', v4, "<div className={cn('dark:bg-sky-500/50', x)}>"],
+  ])('flags a default color in %s', (_name, repo, code) => {
+    const f = check(repo, code);
+    expect(f.map((x) => `${x.rule}:${x.severity}`)).toEqual(['default-palette:block']);
+  });
+
+  it("names the app's own colors in the fix", () => {
+    const [f] = check(v3, '<button className="bg-blue-500">');
+    expect(f.problem).toMatch(/bg-blue-500/);
+    expect(f.fix).toMatch(/cardinal-red/);
+    expect(f.fix).toMatch(/primary/);
+  });
+
+  it("does not count the change's own new lines as the app already using the color", () => {
+    const tree = makeRepo({ 'app/globals.css': '@theme {\n  --color-brand: #8c1515;\n}\n', 'src/app/card.tsx': '<p className="text-indigo-700">\n' });
+    expect(check(tree, '<p className="text-indigo-700">').map((x) => x.rule)).toEqual(['default-palette']);
+  });
+
+  it('leaves a default color the app already uses elsewhere', () => {
+    expect(check(v3, '<span className="bg-emerald-50 text-emerald-700">')).toEqual([]);
+  });
+
+  it('leaves a palette the theme redefines as its own', () => {
+    const own = makeRepo({ 'app/globals.css': '@theme {\n  --color-brand: #8c1515;\n  --color-blue-500: #1d4ed8;\n}\n' });
+    expect(check(own, '<p className="text-blue-500">')).toEqual([]);
+  });
+
+  it('leaves an app without colors of its own', () => {
+    const plain = makeRepo({ 'app/globals.css': '@import "tailwindcss";\nbody { margin: 0; }\n' });
+    expect(check(plain, '<p className="text-blue-500">')).toEqual([]);
+  });
+
+  it('does not blame a moved line', () => {
+    expect(check(v4, '<p className="text-indigo-700">', new Map([['src/app/card.tsx', '<p className="text-indigo-700">\n']]))).toEqual([]);
+  });
+
+  it('does not count a word outside a class list', () => {
+    expect(check(v4, 'const label = textBlue500 // border-gray-200 is the old look')).toEqual([]);
+  });
+});
