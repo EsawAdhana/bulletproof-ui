@@ -10,6 +10,8 @@ import { loadConfig, type Config } from '../src/config.ts';
 import { findRepo } from '../src/repo.ts';
 import { takeSnapshot } from '../src/snapshot.ts';
 import { handleHook } from '../src/hooks.ts';
+import { handleCursorHook } from '../src/cursor.ts';
+import { loadSession } from '../src/session.ts';
 import { edit, makeFixtureRepo, makeRepo, ROOT, sh, write } from './helpers.ts';
 
 const FAKE_JUDGE = ['node', join(ROOT, 'test', 'fake-judge.mjs')];
@@ -324,6 +326,27 @@ describe('end to end through the hook and the CLI', () => {
     expect(first.reason).toMatch(/Do not change anything for this message/);
     expect(first.systemMessage).toMatch(/Bulletproof checked 2 page\(s\)/);
     expect(await handleHook('stop', { session_id: 'p', cwd: root, stop_hook_active: true })).toBeNull();
+  }, 60_000);
+
+  it("runs the whole check from Cursor's hooks and hands the agent a follow-up message", async () => {
+    const root = siteRepo();
+    const repo = findRepo(root)!;
+    const common = { conversation_id: 'cur', generation_id: 'g', cursor_version: '3.32.4', workspace_roots: [root] };
+    await handleCursorHook('sessionStart', common);
+    await handleCursorHook('beforeSubmitPrompt', { ...common, prompt: 'Say "Changed" in the note' });
+    writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n");
+    await handleCursorHook('afterFileEdit', { ...common, file_path: join(root, 'site.js') });
+
+    const first = await handleCursorHook('stop', { ...common, status: 'completed', loop_count: 0 });
+    expect(String(first.followup_message)).toMatch(/^Bulletproof checked your UI change and found nothing to send back: 2 page\(s\)/);
+    const s = loadSession(repo, 'cur')!;
+    const run = JSON.parse(readFileSync(join(repo.stateDir, 'runs', s.runs[0], 'run.json'), 'utf8'));
+    expect(run.request).toBe('Latest message:\nSay "Changed" in the note');
+
+    // Cursor may send the follow-up back through beforeSubmitPrompt; it is not a new request.
+    await handleCursorHook('beforeSubmitPrompt', { ...common, prompt: String(first.followup_message) });
+    expect(loadSession(repo, 'cur')!.requests).toEqual(['Say "Changed" in the note']);
+    expect(await handleCursorHook('stop', { ...common, status: 'completed', loop_count: 1 })).toEqual({});
   }, 60_000);
 
   it('compares a hand check with the last passing check, so an agent never has to commit', async () => {

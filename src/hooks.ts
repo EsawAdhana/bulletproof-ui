@@ -20,6 +20,8 @@ export interface HookInput {
   tool_use_id?: string;
   tool_input?: { file_path?: string; notebook_path?: string; command?: string };
   stop_hook_active?: boolean;
+  /** The developer's request when there is no transcript to read it from (Cursor). */
+  request?: string;
 }
 
 export type HookOutput = Record<string, unknown> | null;
@@ -47,7 +49,7 @@ export async function handleHook(event: string, input: HookInput): Promise<HookO
 }
 
 function startSession(repo: Repo, id: string): Session {
-  const s: Session = { id, snapshot: takeSnapshot(repo, id), startedAt: new Date().toISOString(), rounds: 0, passedFingerprint: null, runs: [] };
+  const s: Session = { id, snapshot: takeSnapshot(repo, id), startedAt: new Date().toISOString(), rounds: 0, passedFingerprint: null, runs: [], requests: [], followup: null };
   saveSession(repo, s);
   return s;
 }
@@ -139,7 +141,7 @@ async function stop(repo: Repo, input: HookInput): Promise<HookOutput> {
 
   const cfg = loadConfig(repo);
   const previous = session.rounds > 0 ? lastRound(repo, session, input.transcript_path) : null;
-  const result = await runCheck({ repo, cfg, snapshot: session.snapshot, files: changed, request: readRequest(input.transcript_path), previous });
+  const result = await runCheck({ repo, cfg, snapshot: session.snapshot, files: changed, request: input.request ?? readRequest(input.transcript_path), previous });
   session.runs.push(result.id);
   if (result.status === 'skipped') {
     saveSession(repo, session);

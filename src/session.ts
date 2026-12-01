@@ -15,6 +15,10 @@ export const Session = z.object({
   /** Content hash of the edited files when the last check passed; an unchanged set is not re-checked. */
   passedFingerprint: z.string().nullable().default(null),
   runs: z.array(z.string()).default([]),
+  /** Cursor only: the developer's last few messages (Cursor gives hooks no transcript). */
+  requests: z.array(z.string()).default([]),
+  /** Cursor only: hash of the last follow-up Bulletproof sent, so it is not taken for the developer's message. */
+  followup: z.string().nullable().default(null),
 });
 export type Session = z.infer<typeof Session>;
 

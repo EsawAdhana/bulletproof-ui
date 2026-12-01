@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// bulletproof-ui init | check | hook <event>
+// bulletproof-ui init | check | hook <event> | cursor-hook <event>
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { runCheck } from './check.ts';
 import { configPaths, loadConfig } from './config.ts';
+import { cursorHooksInstalled, emptyAnswer, handleCursorHook, installCursorHooks, type CursorInput } from './cursor.ts';
 import { handleHook, type HookInput } from './hooks.ts';
 import { findRepo, git, tryGit } from './repo.ts';
 import { changedSince, takeSnapshot } from './snapshot.ts';
@@ -28,15 +29,19 @@ async function main(argv: string[]): Promise<number> {
   switch (cmd) {
     case 'hook':
       return hook(rest[0]);
+    case 'cursor-hook':
+      return cursorHook(rest[0]);
     case 'init':
       return init(rest);
     case 'check':
       return check(rest);
     default:
       process.stdout.write(`Usage:
-  bulletproof-ui init [--repo <path>]       install the Claude Code hooks for one repo (not committed)
+  bulletproof-ui init [--repo <path>] [--agent claude|cursor]
+                                            install the agent's hooks for one repo (not committed)
   bulletproof-ui check [--base <ref>]       check the working tree's UI changes by hand (default: since the last pass, else HEAD)
-  bulletproof-ui hook <event>               called by the agent's hooks
+  bulletproof-ui hook <event>               called by Claude Code's hooks
+  bulletproof-ui cursor-hook <event>        called by Cursor's hooks
 `);
       return cmd ? 2 : 0;
   }
@@ -46,6 +51,12 @@ async function hook(event: string | undefined): Promise<number> {
   let input: HookInput | null = null;
   try {
     input = JSON.parse(readFileSync(0, 'utf8')) as HookInput;
+    // Cursor also runs a repo's Claude Code hooks. Where its own Bulletproof hooks are
+    // installed too, let those do the work so a change is not checked twice.
+    if (process.env.CURSOR_VERSION) {
+      const repo = findRepo(input.cwd ?? process.env.CURSOR_PROJECT_DIR ?? process.cwd());
+      if (repo && cursorHooksInstalled(repo.root)) return 0;
+    }
     const out = await handleHook(event ?? '', input);
     if (out) process.stdout.write(JSON.stringify(out));
   } catch (e: any) {
@@ -57,11 +68,36 @@ async function hook(event: string | undefined): Promise<number> {
 }
 
 function init(args: string[]): number {
-  const { values } = parseArgs({ args, options: { repo: { type: 'string' } } });
+  const { values } = parseArgs({ args, options: { repo: { type: 'string' }, agent: { type: 'string', default: 'claude' } } });
   const repo = findRepo(resolve(values.repo ?? process.cwd()));
   if (!repo) throw new Error('Not inside a git repository.');
+  if (values.agent !== 'claude' && values.agent !== 'cursor') throw new Error(`--agent must be claude or cursor, not ${values.agent}.`);
+  const hooksFile = values.agent === 'cursor' ? installCursorHooks(repo.root, CLI) : installClaudeHooks(repo.root);
 
-  const settingsFile = join(repo.root, '.claude', 'settings.local.json');
+  // Keep the hook file out of commits even if the repo doesn't ignore it.
+  if (tryGit(repo.root, ['check-ignore', '-q', hooksFile]) === null) {
+    // stateDir is <git-common-dir>/bulletproof, so its parent is the common dir.
+    const exclude = join(dirname(repo.stateDir), 'info', 'exclude');
+    mkdirSync(dirname(exclude), { recursive: true });
+    appendFileSync(exclude, `\n${hooksFile.slice(repo.root.length + 1)}\n`);
+  }
+
+  const cfgFile = configPaths(repo).find((p) => existsSync(p));
+  if (!cfgFile) {
+    const cfg = loadConfig(repo);
+    writeFileSync(join(repo.stateDir, 'config.json'), JSON.stringify({ componentsDir: cfg.componentsDir, routes: {}, mask: [] }, null, 2) + '\n');
+  }
+
+  execFileSync(process.execPath, [join(PKG_ROOT, 'node_modules', 'playwright', 'cli.js'), 'install', 'chromium'], { stdio: 'inherit' });
+  process.stdout.write(`Bulletproof hooks installed in ${hooksFile}
+Config: ${cfgFile ?? join(repo.stateDir, 'config.json')}
+Add a sample URL for each dynamic route under "routes", e.g. {"/[code]": "/CS106A"}.
+`);
+  return 0;
+}
+
+function installClaudeHooks(root: string): string {
+  const settingsFile = join(root, '.claude', 'settings.local.json');
   mkdirSync(dirname(settingsFile), { recursive: true });
   const settings = existsSync(settingsFile) ? JSON.parse(readFileSync(settingsFile, 'utf8')) : {};
   settings.hooks ??= {};
@@ -73,26 +109,18 @@ function init(args: string[]): number {
     settings.hooks[name] = [...kept, entry];
   }
   writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
+  return settingsFile;
+}
 
-  // Keep the hook file out of commits even if the repo doesn't ignore it.
-  if (tryGit(repo.root, ['check-ignore', '-q', settingsFile]) === null) {
-    // stateDir is <git-common-dir>/bulletproof, so its parent is the common dir.
-    const exclude = join(dirname(repo.stateDir), 'info', 'exclude');
-    mkdirSync(dirname(exclude), { recursive: true });
-    appendFileSync(exclude, '\n.claude/settings.local.json\n');
+async function cursorHook(event: string | undefined): Promise<number> {
+  let answer: Record<string, unknown> = emptyAnswer(event ?? '');
+  try {
+    answer = await handleCursorHook(event ?? '', JSON.parse(readFileSync(0, 'utf8')) as CursorInput);
+  } catch (e: any) {
+    // Never break the agent. Cursor shows a hook's stderr in its hook log.
+    process.stderr.write(`Bulletproof could not check this change (not checked): ${String(e?.message ?? e).split('\n')[0]}\n`);
   }
-
-  const cfgFile = configPaths(repo).find((p) => existsSync(p));
-  if (!cfgFile) {
-    const cfg = loadConfig(repo);
-    writeFileSync(join(repo.stateDir, 'config.json'), JSON.stringify({ componentsDir: cfg.componentsDir, routes: {}, mask: [] }, null, 2) + '\n');
-  }
-
-  execFileSync(process.execPath, [join(PKG_ROOT, 'node_modules', 'playwright', 'cli.js'), 'install', 'chromium'], { stdio: 'inherit' });
-  process.stdout.write(`Bulletproof hooks installed in ${settingsFile}
-Config: ${cfgFile ?? join(repo.stateDir, 'config.json')}
-Add a sample URL for each dynamic route under "routes", e.g. {"/[code]": "/CS106A"}.
-`);
+  process.stdout.write(JSON.stringify(answer) + '\n');
   return 0;
 }
 
