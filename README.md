@@ -9,8 +9,8 @@ the agent gets the problems back and keeps working, up to 3 rounds. If so, it
 finishes with a link to a review page. Anything Bulletproof could not check is
 listed as "not checked", never as passed.
 
-Alpha: Claude Code on Next.js apps. Cursor, Codex, signed-in pages and a
-learned taste profile come in the final release.
+Works with Claude Code and Cursor, on Next.js app-router apps and static
+sites (plain HTML, or HTML built from sources by a script).
 
 ## Alpha demo
 
@@ -47,11 +47,21 @@ node src/cli.ts init --repo /path/to/your/next-app
 
 `init` adds the hooks to that repo's `.claude/settings.local.json` (never
 committed) and downloads a headless Chromium. Then use Claude Code in that repo
-as usual. To check the working tree by hand instead:
+as usual.
+
+For Cursor, add `--agent cursor`. That writes `.cursor/hooks.json` instead, also
+kept out of commits, and keeps any hooks already there. Cursor gets the problems
+back as a follow-up message. The judge still runs through the `claude` CLI, so
+you need it installed and logged in either way.
+
+To check the working tree by hand:
 
 ```bash
-node src/cli.ts check --repo /path/to/your/next-app --base HEAD --request "what you asked for"
+node src/cli.ts check --repo /path/to/your/next-app --request "what you asked for"
 ```
+
+It compares against the last check that passed, as long as nothing was committed
+since, and otherwise against `HEAD`. `--base <ref>` picks another starting point.
 
 ## What it checks
 
@@ -61,13 +71,20 @@ node src/cli.ts check --repo /path/to/your/next-app --base HEAD --request "what 
 | Plain `<button>`, `<input>`... where the app has its own component | Plain code check against `components/ui` | Yes |
 | Console errors, failed requests, pages that stop loading | Real browser, new in "after" only | Yes |
 | Pages that scroll sideways on a phone | Real browser | Yes |
+| A build that fails after the change (static sites with a `buildCommand`) | Runs the build in both copies | Yes |
 | Looks wrong, doesn't match the app, not what was asked | Judge on before/after screenshots | When confident |
 | Judgment calls | Judge | No, shown as questions |
 
 Screenshots are taken at phone and desktop width, light and dark, with the clock
 frozen, from two copies of the app: "before" (the session's start) and "after"
 (the start plus only this session's edits, so other windows' work is never
-blamed).
+blamed). Each page is shot top to bottom, up to `maxShotHeight` (30,000px by
+default). Bulletproof lines the two pages up row by row, so content that only
+moved down is not called a change, and the judge sees every changed area at
+full size, in parallel calls. A page that is new in the change is judged whole,
+on its own. Anything it could not look at (a page cut short,
+more changed areas than `judge.maxParts`, a judge that failed or is logged out)
+is listed as not checked, and the check says "partial" instead of "pass".
 
 ## Config
 
@@ -83,12 +100,18 @@ Optional, in `bulletproof.config.json` at the repo root or in
 ```
 
 A static site with no Next.js app directory lists its pages instead, and every
-listed page is checked whenever an HTML, script or style file changes:
+listed page is checked whenever an HTML, script or style file changes. A site
+built from sources adds the build, the source files that should trigger a
+check, and how it turns on dark mode if it ignores the browser's setting:
 
 ```json
 {
   "devCommand": ["node", "serve.mjs", "{port}"],
-  "pages": ["/index.html", "/about.html"]
+  "pages": ["/index.html", "/about.html"],
+  "buildCommand": ["node", "build/build.mjs"],
+  "watch": ["build/src/**", "build/css/**"],
+  "copyIgnored": ["node_modules", ".env*", "build/node_modules"],
+  "darkSelector": "[data-theme=\"dark\"]"
 }
 ```
 

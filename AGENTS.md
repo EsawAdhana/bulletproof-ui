@@ -17,13 +17,19 @@ file is how to work on the code.
    - `src/checks.ts`: plain code checks on added lines (one-off values, hard-coded
      colors, inline styles, plain elements the app wraps, `!important`).
    - `src/snapshot.ts` `materialize`: build `before/` and `after/` copies in the
-     temp dir, cloning `node_modules` and `.env*` copy-on-write.
+     temp dir, cloning `node_modules` and `.env*` copy-on-write. A static site's
+     `buildCommand` then runs in both copies; a build that only fails after blocks.
    - `src/routes.ts`: follow imports back to app-router pages, or take the
      config's `pages` for a static site.
    - `src/devserver.ts` + `src/capture.ts`: one dev server per copy; Playwright
-     screenshots at each viewport and color scheme, clock frozen.
-   - `src/pixeldiff.ts`: changed regions plus a before | after image per pair.
-   - `src/judge.ts`: the developer's own agent CLI, headless and read-only.
+     screenshots at each viewport and color scheme, clock frozen, in 4000px
+     bands down to `maxShotHeight`.
+   - `src/pixeldiff.ts`: lines the two pages up row by row (moved content is not
+     a change) and cuts each changed area into a part the model sees at full size.
+   - `src/check.ts` `judgeParts`: one judge part per changed area; identical
+     parts (dark mode with no dark styles, a shared header) are judged once.
+   - `src/judge.ts`: the developer's own agent CLI, headless and read-only, in
+     parallel batches. Every part sent counts as reviewed.
 4. **Gate** (`src/hooks.ts` `stop`): block with the findings, or allow with the
    review page link (`src/review.ts`).
 
@@ -43,10 +49,20 @@ the working tree.
 
 ## Hook formats
 
-Claude Code (alpha): `bulletproof-ui hook <session-start|user-prompt-submit|pre-tool-use|post-tool-use|stop>`
+Claude Code: `bulletproof-ui hook <session-start|user-prompt-submit|pre-tool-use|post-tool-use|stop>`
 reads the hook JSON on stdin. Bash commands are bracketed by pre/post-tool-use so
 edits made through the shell are recorded too (agents often edit with sed or python). Stop answers `{"decision":"block","reason":...}` or
-`{"systemMessage":...}`. Cursor and Codex adapters are the final milestone.
+`{"systemMessage":...}`. When a check passes, the agent gets one more block with
+the result so its last reply does not call the change unverified.
+
+Cursor (`src/cursor.ts`): `bulletproof-ui cursor-hook <sessionStart|beforeSubmitPrompt|afterFileEdit|beforeShellExecution|afterShellExecution|stop>`,
+installed in `.cursor/hooks.json` by `init --agent cursor`. Field names come from
+Cursor 3.32's own code: `conversation_id`, `workspace_roots`, `file_path`,
+`command`/`tool_use_id`, `prompt`, and on stop `status` and `loop_count`. Stop
+answers `{"followup_message":...}`, which Cursor sends as the next user message.
+`beforeShellExecution` must never answer `permission`. Cursor also runs a repo's
+Claude Code hooks, so the `hook` command steps aside when `CURSOR_VERSION` is set
+and Cursor hooks are installed. Codex is not supported.
 
 ## Run and test
 
@@ -57,6 +73,10 @@ npx vitest run test/checks.test.ts   # one file
 node src/cli.ts check --repo <app> --base HEAD   # check a working tree by hand
 node src/cli.ts init --repo <app>                # install the hooks in a repo
 ```
+
+`eval/replay.ts` replays today's pixel diff and judge over copies of past runs in
+`eval/data/` (not in git), and `eval/score.ts` scores both against blind labels;
+see `eval/README.md`.
 
 `fixtures/next-app` is a small Next.js app with known good and bad changes in
 `test/e2e.test.ts`; run `npm install` inside it once. `test/fake-judge.mjs`
