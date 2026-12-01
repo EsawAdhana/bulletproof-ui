@@ -137,8 +137,10 @@ Optional, in `bulletproof.config.json` at the repo root or in
 
 `routes` is only needed to pick which URL a dynamic route is checked at. Without
 one, Bulletproof uses the first link to that route on a page the check visits
-(or the route's parent path, or the home page), and lists the route as not
-checked if nothing links to it.
+(or the route's parent path, or the home page). If none of those link to it, it
+follows their links one step, to one page of each kind (on Stanford Root, the
+home page links to a course and the course to its instructors), and lists the
+route as not checked if nothing links to it.
 
 Menus, dialogs, filters, and empty or error states only show after a click, so
 a page as it loads never shows them. `states` lists them per page, as steps run

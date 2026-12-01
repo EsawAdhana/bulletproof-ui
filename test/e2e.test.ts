@@ -379,10 +379,10 @@ describe('end to end on a dynamic route', () => {
   const COURSE_PAGE = "import { CourseCard } from '@/components/course-card';\n\nexport default async function Course({ params }: { params: Promise<{ code: string }> }) {\n  const { code } = await params;\n  return <CourseCard code={code} title=\"Course page\" units={5} />;\n}\n";
   const H1 = '<h1 className="text-2xl font-semibold">Courses</h1>';
 
-  async function dynamicScenario(home: (src: string) => string): Promise<RunResult> {
+  async function dynamicScenario(home: (src: string) => string, more: Record<string, string> = {}): Promise<RunResult> {
     const root = makeFixtureRepo();
     made.push(root);
-    write(root, { 'app/courses/[code]/page.tsx': COURSE_PAGE, 'app/page.tsx': home(readFileSync(join(root, 'app/page.tsx'), 'utf8')) });
+    write(root, { 'app/courses/[code]/page.tsx': COURSE_PAGE, 'app/page.tsx': home(readFileSync(join(root, 'app/page.tsx'), 'utf8')), ...more });
     sh(root, 'git', ['add', '-A']);
     sh(root, 'git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'courses']);
     const repo = findRepo(root)!;
@@ -402,6 +402,24 @@ describe('end to end on a dynamic route', () => {
     expect(r.notChecked).toEqual([]);
     expect(r.shots.find((s) => s.route === '/courses/[code]')?.parts.length).toBeGreaterThan(0);
     expect(r.status).toBe('pass');
+  }, 180_000);
+
+  it('follows one link from the home page to find a sample, like a course page linking to an instructor', async () => {
+    const about = 'export default function About() {\n  return <a href="/courses/CS106A">CS 106A</a>;\n}\n';
+    const r = await dynamicScenario((src) => src.replace(H1, `${H1}\n      <a href="/about">About</a>`), { 'app/about/page.tsx': about });
+    expect(r.routes.map((x) => [x.pattern, x.url, x.sampledFrom]).sort()).toEqual([
+      ['/', '/', undefined],
+      ['/courses/[code]', '/courses/CS106A', '/about'],
+    ]);
+    expect(r.notChecked).toEqual([]);
+    expect(r.status).toBe('pass');
+  }, 180_000);
+
+  it('never follows a link to a sign-out page while looking for a sample', async () => {
+    const logout = 'export default function Logout() {\n  return <a href="/courses/CS106A">CS 106A</a>;\n}\n';
+    const r = await dynamicScenario((src) => src.replace(H1, `${H1}\n      <a href="/logout">Log out</a>`), { 'app/logout/page.tsx': logout });
+    expect(r.routes.map((x) => x.pattern)).toEqual(['/']);
+    expect(r.notChecked).toEqual([expect.stringMatching(/^\/courses\/\[code\]: dynamic route with no sample URL/)]);
   }, 180_000);
 
   it('lists a dynamic route as not checked when no checked page links to one', async () => {

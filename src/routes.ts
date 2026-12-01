@@ -209,6 +209,9 @@ export function ownsUrl(pattern: string, url: string, all: string[]): boolean {
 }
 
 /** The static part of a pattern before its first dynamic segment: /courses for /courses/[code]/reviews. */
+/** Pages a sample search visits one link away from the usual ones, per dynamic route and copy. */
+const HOPS = 4;
+
 function staticParent(pattern: string): string {
   const segs = pattern.split('/').filter(Boolean);
   const k = segs.findIndex((s) => s.startsWith('['));
@@ -218,7 +221,9 @@ function staticParent(pattern: string): string {
 /**
  * Picks a URL for each dynamic route that has no sample in the config: the first link
  * to it on the pages this check visits anyway, then on its parent path and the home
- * page. The before copy is tried first, since a page must exist before to be compared.
+ * page, then on one page those link to for each kind of route (a detail page is often
+ * linked only from another detail page, like a course page linking to its instructors).
+ * The before copy is tried first, since a page must exist before to be compared.
  * A route with no link to it anywhere is listed as not checked.
  */
 export async function findSamples(browser: Browser, bases: string[], routes: Route[], deadline: number, login: SavedLogin | null = null, all: string[] = []): Promise<RouteResult> {
@@ -269,6 +274,21 @@ export async function findSamples(browser: Browser, bases: string[], routes: Rou
           if (url) {
             hit = { ...r, url, sampledFrom: from };
             break;
+          }
+        }
+        if (hit) break;
+      }
+      // Only links one of the app's pages serves: not API routes, files, or a sign-out that would end the saved login.
+      for (const base of hit ? [] : bases) {
+        const kinds = new Set<string>();
+        for (const from of where) {
+          for (const next of await linksOn(base, from)) {
+            if (hit || outOfTime || kinds.size >= HOPS) break;
+            const kind = all.find((p) => ownsUrl(p, next, all));
+            if (!kind || where.includes(next) || kinds.has(kind) || /(log|sign)-?out/i.test(next)) continue;
+            kinds.add(kind);
+            const url = (await linksOn(base, next)).find(owns);
+            if (url) hit = { ...r, url, sampledFrom: next };
           }
         }
         if (hit) break;
