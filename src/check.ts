@@ -27,6 +27,8 @@ export interface HardFailure {
 export interface ShotPair {
   id: string;
   route: string;
+  /** The clicked-into state from the config, when this pair is of one. */
+  state?: string;
   viewport: string;
   scheme: string;
   /** Screenshot bands, top to bottom. Empty when the page did not load. */
@@ -237,14 +239,14 @@ export function judgeParts(pairs: ShotPair[]): { distinct: JudgePart[]; withTwin
   const allParts: JudgePart[] = pairs.flatMap((p) =>
     p.parts.map((part) => ({
       id: part.id,
-      route: p.route,
+      route: p.state ? `${p.route}, "${p.state}" state` : p.route,
       viewport: p.viewport,
       scheme: p.scheme,
       before: part.before,
       after: part.after,
       note: [
         p.noBefore
-          ? `This page did not load before this change (${p.noBefore}), so it is all new: BEFORE is blank. Judge AFTER on its own.`
+          ? `This ${p.state ? 'state could not be reached' : 'page did not load'} before this change (${p.noBefore}), so it is all new: BEFORE is blank. Judge AFTER on its own.`
           : part.kind === 'added' ? 'New content (the dashed line on BEFORE marks where it went in).' : part.kind === 'removed' ? 'Content removed (the dashed line on AFTER marks where it was).' : '',
         p.shift ? `Content below the changes on this page moved ${p.shift > 0 ? 'down' : 'up'} ${Math.abs(p.shift)}px and is otherwise identical.` : '',
       ]
@@ -279,9 +281,9 @@ async function comparePairs(bShots: Shot[], aShots: Shot[], runDir: string, resu
   const toDiff: [ShotPair, Shot | null, Shot][] = [];
   for (const a of aShots) {
     const b = byId.get(a.id)!;
-    const pair: ShotPair = { id: a.id, route: a.route, viewport: a.viewport, scheme: a.scheme, before: b.bands, after: a.bands, parts: [], changedPercent: 0, shift: 0 };
+    const pair: ShotPair = { id: a.id, route: a.route, ...(a.state ? { state: a.state } : {}), viewport: a.viewport, scheme: a.scheme, before: b.bands, after: a.bands, parts: [], changedPercent: 0, shift: 0 };
     pairs.push(pair);
-    const where = `${a.url} (${a.viewport}, ${a.scheme})`;
+    const where = a.state ? `the "${a.state}" state of ${a.url} (${a.viewport}, ${a.scheme})` : `${a.url} (${a.viewport}, ${a.scheme})`;
 
     const signedOut = a.signedOut ?? b.signedOut;
     if (signedOut) {
@@ -289,11 +291,19 @@ async function comparePairs(bShots: Shot[], aShots: Shot[], runDir: string, resu
       continue;
     }
     if (a.loadError && b.loadError) {
-      result.notChecked.push(`${a.id}: the page did not load before or after the change (${a.loadError}).`);
+      result.notChecked.push(
+        a.state
+          ? `${a.id}: the "${a.state}" state could not be reached before or after the change (${a.loadError}). Fix its steps under "states" in the config.`
+          : `${a.id}: the page did not load before or after the change (${a.loadError}).`,
+      );
       continue;
     }
     if (a.loadError) {
-      result.hardFailures.push({ shot: a.id, problem: `${where} stopped loading: ${a.loadError}`, fix: 'Fix the error so the page loads again.' });
+      result.hardFailures.push(
+        a.state
+          ? { shot: a.id, problem: `The "${a.state}" state of ${a.url} (${a.viewport}, ${a.scheme}) can no longer be reached: ${a.loadError}`, fix: 'Bring back what that step uses. If the change removes it on purpose, tell the developer the "states" entry in the Bulletproof config needs updating.' }
+          : { shot: a.id, problem: `${where} stopped loading: ${a.loadError}`, fix: 'Fix the error so the page loads again.' },
+      );
       continue;
     }
     // Nothing to compare with (a page new in this change, or broken before it):

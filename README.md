@@ -140,6 +140,28 @@ one, Bulletproof uses the first link to that route on a page the check visits
 (or the route's parent path, or the home page), and lists the route as not
 checked if nothing links to it.
 
+Menus, dialogs, filters, and empty or error states only show after a click, so
+a page as it loads never shows them. `states` lists them per page, as steps run
+after the page loads:
+
+```json
+{
+  "states": {
+    "/": [
+      { "name": "menu open", "steps": [{ "click": "#menu" }], "viewports": ["phone"] },
+      { "name": "no results", "steps": [{ "fill": "input[type=search]", "value": "zzzz" }, { "press": "Enter" }] },
+      { "name": "list failed", "block": ["**/api/courses*"] }
+    ]
+  }
+}
+```
+
+Steps are `click`, `hover`, `fill` (with `value`), `press`, `waitFor` and
+`wait`, with Playwright selectors. `block` fails the matching requests, for an
+error state. Each state is shot like a page whenever its page is checked. A
+state the change makes unreachable blocks; one whose steps fail before and after
+is listed as not checked.
+
 A static site with no Next.js app directory lists its pages instead, and every
 listed page is checked whenever an HTML, script or style file changes. A site
 built from sources adds the build, the source files that should trigger a

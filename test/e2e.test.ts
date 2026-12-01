@@ -480,6 +480,62 @@ require('http').createServer((req, res) => {
   }, 90_000);
 });
 
+describe('end to end on clicked-into states', () => {
+  // A menu that only shows after a click, and a list that shows an error when its data fails to load.
+  const MENU = `<!doctype html><meta name="viewport" content="width=device-width"><style>
+body{font:16px sans-serif} #panel{display:none;padding:16px;background:rgb(230,230,230)} #panel.open{display:block}
+</style><h1>Home</h1><button id="menu">Menu</button><nav id="panel"><a href="#">Courses</a> <a href="#">Plans</a></nav>
+<p id="list">Loading...</p><script>
+document.getElementById('menu').onclick = () => document.getElementById('panel').classList.toggle('open');
+fetch('data.json').then((r) => r.json()).then((d) => { document.getElementById('list').textContent = d.items.join(', '); })
+  .catch(() => { document.getElementById('list').textContent = 'Could not load the list.'; });
+</script>\n`;
+  const site = { 'menu.html': MENU, 'data.json': '{"items": ["CS 106A", "CS 106B"]}\n' };
+  const OPEN = { name: 'menu open', steps: [{ click: '#menu' }] };
+
+  function menuScenario(change: (root: string) => void, states: unknown[], cfg: Partial<Config> = {}): Promise<RunResult> {
+    return staticScenario(change, ['menu.html'], { site, cfg: { pages: ['/menu.html'], states: { '/menu.html': states }, ...cfg } as Partial<Config> });
+  }
+
+  it('shoots a state reached by clicking, and finds a change that only shows there', async () => {
+    const r = await menuScenario((root) => edit(root, 'menu.html', '<a href="#">Plans</a>', '<a href="#">Plans</a> <a href="#">Reviews</a>'), [{ ...OPEN, viewports: ['phone'] }], {
+      viewports: [
+        { name: 'phone', width: 390, height: 844 },
+        { name: 'desktop', width: 1280, height: 800 },
+      ],
+    });
+    expect(r.shots.map((s) => s.id).sort()).toEqual(['menu-html.desktop.light', 'menu-html.phone.light', 'menu-html@menu-open.phone.light']);
+    expect(r.shots.filter((s) => s.parts.length).map((s) => s.id)).toEqual(['menu-html@menu-open.phone.light']);
+    expect(r.notChecked).toEqual([]);
+    expect(r.status).toBe('pass');
+  }, 90_000);
+
+  it('blocks when the change removes what a state clicks', async () => {
+    const r = await menuScenario((root) => {
+      edit(root, 'menu.html', '<button id="menu">Menu</button>', '<button id="nav">Menu</button>');
+      edit(root, 'menu.html', "getElementById('menu')", "getElementById('nav')");
+    }, [OPEN]);
+    expect(r.hardFailures).toEqual([
+      expect.objectContaining({ shot: 'menu-html@menu-open.phone.light', problem: expect.stringMatching(/"menu open" state .* can no longer be reached: step 1 \(click "#menu"\)/) }),
+    ]);
+    expect(r.status).toBe('block');
+  }, 90_000);
+
+  it('lists a state as not checked when its steps fail before and after the change', async () => {
+    const r = await menuScenario((root) => edit(root, 'menu.html', '<h1>Home</h1>', '<h1>Home page</h1>'), [{ name: 'filters', steps: [{ click: '#filters' }] }]);
+    expect(r.notChecked).toEqual([expect.stringMatching(/^menu-html@filters\.phone\.light: the "filters" state could not be reached before or after the change \(step 1 \(click "#filters"\)/)]);
+    expect(r.shots.find((s) => s.id === 'menu-html.phone.light')?.parts.length).toBeGreaterThan(0);
+    expect(r.status).toBe('partial');
+  }, 90_000);
+
+  it("shoots an error state by failing the page's requests, without calling those failures new", async () => {
+    const r = await menuScenario((root) => edit(root, 'menu.html', 'Could not load the list.', 'Could not load the list. Try again later.'), [{ name: 'offline', block: ['**/data.json'] }]);
+    expect(r.shots.filter((s) => s.parts.length).map((s) => s.id)).toEqual(['menu-html@offline.phone.light']);
+    expect(r.hardFailures).toEqual([]);
+    expect(r.status).toBe('pass');
+  }, 90_000);
+});
+
 describe('end to end through the hook and the CLI', () => {
   function siteRepo(): string {
     const root = makeRepo(SITE);

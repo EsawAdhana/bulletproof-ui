@@ -3,15 +3,17 @@
 // requests, and pages that scroll sideways.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Browser, BrowserContext } from 'playwright';
+import type { Browser, BrowserContext, Page } from 'playwright';
 import { landedOnSignIn, signInPath, stateFor, type SavedLogin } from './auth.ts';
-import type { Config } from './config.ts';
+import { describeStep, stateSlug, type Config, type State } from './config.ts';
 import type { Route } from './routes.ts';
 
 export interface Shot {
   id: string;
   route: string;
   url: string;
+  /** The clicked-into state from the config this shot is of, or absent for the page as it loads. */
+  state?: string;
   viewport: string;
   scheme: 'light' | 'dark';
   /**
@@ -34,10 +36,15 @@ export interface Shot {
   overflowX: number;
 }
 
-export function shotId(route: string, viewport: string, scheme: string): string {
-  // /instructors/[slug] -> instructors-slug
+export function shotId(route: string, viewport: string, scheme: string, state?: string): string {
+  // /instructors/[slug] -> instructors-slug; a state adds @menu-open
   const slug = route === '/' ? 'home' : route.replace(/^\//, '').replace(/[[\]]/g, '').replace(/[^A-Za-z0-9]+/g, '-');
-  return `${slug}.${viewport}.${scheme}`;
+  return `${slug}${state ? `@${stateSlug(state)}` : ''}.${viewport}.${scheme}`;
+}
+
+/** The config's clicked-into states for a route at one viewport. */
+export function statesFor(cfg: Config, route: string, viewport: string): State[] {
+  return (cfg.states[route] ?? []).filter((s) => !s.viewports.length || s.viewports.includes(viewport));
 }
 
 // Hides the Next.js dev badge and toasts so they never show up as a difference.
@@ -63,7 +70,9 @@ function newContext(browser: Browser, vp: Viewport, scheme: 'light' | 'dark', ba
 /**
  * Pages go in order of closeness to the change, and each page is shot at every
  * viewport and scheme at once. If time runs out, the pages farthest from the
- * change are the ones left unchecked, not a whole viewport.
+ * change are the ones left unchecked, not a whole viewport. A page's clicked-into
+ * states come right after it, each in a fresh context so what one state clicked
+ * (a dismissed banner saved in storage) never carries into the next page.
  */
 export async function captureAll(
   browser: Browser,
@@ -80,7 +89,23 @@ export async function captureAll(
   const shots: Shot[] = [];
   try {
     for (const r of routes) {
-      shots.push(...(await Promise.all(combos.map((c, i) => captureOne(contexts[i], baseUrl, r, c.vp.name, c.scheme, cfg, outDir, deadline, signInPath(cfg, login))))));
+      const perCombo = await Promise.all(
+        combos.map(async (c, i) => {
+          const out = [await captureOne(contexts[i], baseUrl, r, c.vp.name, c.scheme, cfg, outDir, deadline, signInPath(cfg, login))];
+          for (const st of statesFor(cfg, r.pattern, c.vp.name)) {
+            const ctx = await newContext(browser, c.vp, c.scheme, baseUrl, login);
+            try {
+              out.push(await captureOne(ctx, baseUrl, r, c.vp.name, c.scheme, cfg, outDir, deadline, signInPath(cfg, login), st));
+            } finally {
+              await ctx.close();
+            }
+          }
+          return out;
+        }),
+      );
+      // Same order as before states existed: the page at every combo, then each state.
+      const most = Math.max(...perCombo.map((x) => x.length));
+      for (let k = 0; k < most; k++) for (const list of perCombo) if (list[k]) shots.push(list[k]);
     }
   } finally {
     await Promise.all(contexts.map((c) => c.close()));
@@ -94,7 +119,8 @@ export async function captureAgain(browser: Browser, baseUrl: string, shot: Shot
   const ctx = await newContext(browser, vp, shot.scheme, baseUrl, login);
   try {
     mkdirSync(outDir, { recursive: true });
-    return await captureOne(ctx, baseUrl, { pattern: shot.route, url: shot.url, distance: 0 }, shot.viewport, shot.scheme, cfg, outDir, deadline, signInPath(cfg, login));
+    const state = shot.state ? (cfg.states[shot.route] ?? []).find((s) => s.name === shot.state) : undefined;
+    return await captureOne(ctx, baseUrl, { pattern: shot.route, url: shot.url, distance: 0 }, shot.viewport, shot.scheme, cfg, outDir, deadline, signInPath(cfg, login), state);
   } finally {
     await ctx.close();
   }
@@ -110,9 +136,10 @@ async function captureOne(
   outDir: string,
   deadline: number,
   loginPath: string,
+  state?: State,
 ): Promise<Shot> {
-  const id = shotId(route.pattern, viewport, scheme);
-  const shot: Shot = { id, route: route.pattern, url: route.url, viewport, scheme, bands: [], width: 0, height: 0, cutAt: null, loadError: null, signedOut: null, consoleErrors: [], failedRequests: [], overflowX: 0 };
+  const id = shotId(route.pattern, viewport, scheme, state?.name);
+  const shot: Shot = { id, route: route.pattern, url: route.url, ...(state ? { state: state.name } : {}), viewport, scheme, bands: [], width: 0, height: 0, cutAt: null, loadError: null, signedOut: null, consoleErrors: [], failedRequests: [], overflowX: 0 };
   const left = deadline - Date.now();
   if (left < 5000) {
     shot.loadError = 'Ran out of time before this page.';
@@ -133,6 +160,7 @@ async function captureOne(
   });
   try {
     if (scheme === 'dark' && cfg.darkSelector) await page.addInitScript(applyDarkSelector, cfg.darkSelector);
+    for (const glob of state?.block ?? []) await page.route(glob, (r) => r.abort('failed'));
     await page.clock.setFixedTime(new Date(cfg.fixedTime));
     const res = await page.goto(baseUrl + route.url, { waitUntil: 'load', timeout: Math.min(90_000, left) });
     if (res && res.status() >= 400) shot.loadError = `Page returned HTTP ${res.status()}.`;
@@ -145,6 +173,15 @@ async function captureOne(
     if (scheme === 'dark' && cfg.darkSelector) await page.evaluate(applyDarkSelector, cfg.darkSelector);
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(400);
+    if (state) {
+      const failed = await runSteps(page, state.steps, deadline);
+      if (failed) {
+        shot.loadError = failed;
+        return shot;
+      }
+      await page.waitForLoadState('networkidle', { timeout: Math.min(5000, Math.max(1000, deadline - Date.now())) }).catch(() => {});
+      await page.waitForTimeout(300);
+    }
     // Compare with the device width, not window.innerWidth: a phone browser zooms out
     // to fit wide content, which grows innerWidth and hides the overflow.
     const deviceWidth = page.viewportSize()!.width;
@@ -176,6 +213,26 @@ async function captureOne(
     await page.close();
   }
   return shot;
+}
+
+/** Runs a state's steps; says which step failed and why, or null when all ran. */
+async function runSteps(page: Page, steps: State['steps'], deadline: number): Promise<string | null> {
+  for (const [i, s] of steps.entries()) {
+    const timeout = Math.max(1000, Math.min(5000, deadline - Date.now()));
+    try {
+      if ('click' in s) await page.locator(s.click).first().click({ timeout });
+      else if ('hover' in s) await page.locator(s.hover).first().hover({ timeout });
+      else if ('fill' in s) await page.locator(s.fill).first().fill(s.value, { timeout });
+      else if ('press' in s) await page.keyboard.press(s.press);
+      else if ('waitFor' in s) await page.locator(s.waitFor).first().waitFor({ state: 'visible', timeout });
+      else await page.waitForTimeout(s.wait);
+    } catch (e: any) {
+      const msg = String(e?.message ?? e).split('\n')[0];
+      const why = /Timeout \d+ms exceeded/.test(msg) ? `nothing visible on the page matched it within ${Math.round(timeout / 1000)}s` : msg;
+      return `step ${i + 1} (${describeStep(s)}) failed: ${why}`;
+    }
+  }
+  return null;
 }
 
 /**
