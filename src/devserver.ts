@@ -1,7 +1,8 @@
 // Starts the app's dev server inside one copy and stops it, including the
 // worker processes Next spawns, by killing the whole process group.
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { createServer } from 'node:net';
+import type { Config } from './config.ts';
 
 export interface DevServer {
   url: string;
@@ -101,4 +102,16 @@ function tail(log: string[], why: string): string {
 
 export function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+/** Runs the config's build command in one copy. Returns null on success, else the tail of its output. */
+export function buildCopy(dir: string, cfg: Config): Promise<string | null> {
+  const [cmd, ...args] = cfg.buildCommand;
+  return new Promise((resolve) => {
+    execFile(cmd, args, { cwd: dir, timeout: cfg.devReadyTimeoutMs, maxBuffer: 32 * 1024 * 1024, env: { ...process.env, NODE_ENV: 'development' } }, (err, stdout, stderr) => {
+      if (!err) return resolve(null);
+      const tail = `${stdout}\n${stderr}`.split('\n').filter((l) => l.trim()).slice(-10).join('\n');
+      resolve(`Build command ${cfg.buildCommand.join(' ')} ${err.killed ? 'timed out' : `exited with ${err.code}`}.${tail ? `\n${tail}` : ''}`);
+    });
+  });
 }

@@ -11,6 +11,7 @@ import { findRepo } from '../src/repo.ts';
 import { takeSnapshot } from '../src/snapshot.ts';
 import { handleHook } from '../src/hooks.ts';
 import { handleCursorHook } from '../src/cursor.ts';
+import { loginFile, login } from '../src/auth.ts';
 import { loadSession } from '../src/session.ts';
 import sharp from 'sharp';
 import { edit, makeFixtureRepo, makeRepo, ROOT, sh, write } from './helpers.ts';
@@ -409,6 +410,74 @@ describe('end to end on a dynamic route', () => {
     expect(r.notChecked).toEqual([expect.stringMatching(/^\/courses\/\[code\]: dynamic route with no sample URL/)]);
     expect(r.status).toBe('partial');
   }, 180_000);
+});
+
+describe('end to end on a signed-in page', () => {
+  // Sends /account.html to the sign-in page without a session cookie; the sign-in form sets one.
+  const SERVE_AUTH = `const p = process.argv[1];
+require('http').createServer((req, res) => {
+  const path = req.url.split('?')[0];
+  const signedIn = /(?:^|; )session=ok/.test(req.headers.cookie || '');
+  if (path === '/sign-in') {
+    if (req.method === 'POST') { res.writeHead(303, { 'set-cookie': 'session=ok; Path=/; HttpOnly; Max-Age=3600', location: '/account.html' }); return res.end(); }
+    res.writeHead(200, { 'content-type': 'text/html' });
+    return res.end('<!doctype html><form method="post" action="/sign-in"><button id="go">Sign in</button></form>');
+  }
+  if (path === '/account.html' && !signedIn) { res.writeHead(302, { location: '/sign-in?next=/account.html' }); return res.end(); }
+  require('fs').readFile(require('path').join(process.cwd(), decodeURIComponent(path)), (e, body) => {
+    res.writeHead(e ? 404 : 200, { 'content-type': 'text/html' });
+    res.end(body);
+  });
+}).listen(p, '127.0.0.1', () => console.log('Local: http://127.0.0.1:' + p));`;
+
+  async function signedInScenario(before: (root: string) => Promise<void> = async () => {}): Promise<RunResult> {
+    const root = makeRepo({ 'account.html': PAGE('Your account') });
+    made.push(root);
+    const repo = findRepo(root)!;
+    const cfg = loadConfig(repo, staticConfig({ pages: ['/account.html'], devCommand: ['node', '-e', SERVE_AUTH, '{port}'] }));
+    await before(root);
+    const snapshot = takeSnapshot(repo, 'e2e-auth');
+    edit(root, 'account.html', '<h1>Your account</h1>', '<h1>Your account</h1><p>Plan: free</p>');
+    process.env.FAKE_JUDGE = 'pass';
+    return runCheck({ repo, cfg: loadConfig(repo, staticConfig({ pages: ['/account.html'], devCommand: ['node', '-e', SERVE_AUTH, '{port}'] })), snapshot, files: ['account.html'], request: 'test' });
+  }
+  const signIn = async (root: string) => {
+    const repo = findRepo(root)!;
+    const saved = await login(repo, loadConfig(repo, staticConfig({ pages: ['/account.html'], devCommand: ['node', '-e', SERVE_AUTH, '{port}'] })), {
+      headless: true,
+      signIn: async (page) => {
+        await page.click('#go');
+        await page.waitForURL('**/account.html');
+      },
+    });
+    expect(saved.loginPath).toBe('/sign-in');
+  };
+
+  it('checks a signed-in page with the login saved by bulletproof-ui login', async () => {
+    const r = await signedInScenario(signIn);
+    expect(r.notChecked).toEqual([]);
+    expect(r.shots[0].parts.length).toBeGreaterThan(0);
+    expect(r.status).toBe('pass');
+  }, 90_000);
+
+  it('never passes a page that sends it to the sign-in page', async () => {
+    const r = await signedInScenario();
+    expect(r.notChecked).toEqual([expect.stringMatching(/^account-html\.phone\.light: sent to the sign-in page \(\/sign-in\).*bulletproof-ui login/)]);
+    expect(r.shots[0].parts).toEqual([]);
+    expect(r.status).toBe('partial');
+  }, 90_000);
+
+  it('never passes on a saved login that has expired', async () => {
+    const r = await signedInScenario(async (root) => {
+      await signIn(root);
+      const file = loginFile(findRepo(root)!);
+      const saved = JSON.parse(readFileSync(file, 'utf8'));
+      for (const c of saved.state.cookies) c.expires = Math.floor(Date.now() / 1000) - 60;
+      writeFileSync(file, JSON.stringify(saved));
+    });
+    expect(r.notChecked).toEqual([expect.stringMatching(/sent to the sign-in page/)]);
+    expect(r.status).toBe('partial');
+  }, 90_000);
 });
 
 describe('end to end through the hook and the CLI', () => {

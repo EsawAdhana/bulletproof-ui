@@ -4,6 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Browser, BrowserContext } from 'playwright';
+import { landedOnSignIn, signInPath, stateFor, type SavedLogin } from './auth.ts';
 import type { Config } from './config.ts';
 import type { Route } from './routes.ts';
 
@@ -25,6 +26,8 @@ export interface Shot {
   /** Set when the page is taller than maxShotHeight: everything below this was not shot. */
   cutAt: number | null;
   loadError: string | null;
+  /** Set to where the page went when it sent the browser to the sign-in page instead. */
+  signedOut: string | null;
   consoleErrors: string[];
   failedRequests: string[];
   /** How far the page scrolls sideways, in CSS pixels. 0 is correct. */
@@ -45,8 +48,9 @@ type Viewport = Config['viewports'][number];
 /** Height of one screenshot band. Small enough to diff in memory, far below Chromium's limit. */
 export const BAND = 4000;
 
-function newContext(browser: Browser, vp: Viewport, scheme: 'light' | 'dark'): Promise<BrowserContext> {
+function newContext(browser: Browser, vp: Viewport, scheme: 'light' | 'dark', baseUrl: string, login: SavedLogin | null): Promise<BrowserContext> {
   return browser.newContext({
+    storageState: stateFor(login, baseUrl),
     viewport: { width: vp.width, height: vp.height },
     colorScheme: scheme,
     reducedMotion: 'reduce',
@@ -68,14 +72,15 @@ export async function captureAll(
   cfg: Config,
   outDir: string,
   deadline: number,
+  login: SavedLogin | null = null,
 ): Promise<Shot[]> {
   mkdirSync(outDir, { recursive: true });
   const combos = cfg.viewports.flatMap((vp) => cfg.schemes.map((scheme) => ({ vp, scheme })));
-  const contexts = await Promise.all(combos.map((c) => newContext(browser, c.vp, c.scheme)));
+  const contexts = await Promise.all(combos.map((c) => newContext(browser, c.vp, c.scheme, baseUrl, login)));
   const shots: Shot[] = [];
   try {
     for (const r of routes) {
-      shots.push(...(await Promise.all(combos.map((c, i) => captureOne(contexts[i], baseUrl, r, c.vp.name, c.scheme, cfg, outDir, deadline)))));
+      shots.push(...(await Promise.all(combos.map((c, i) => captureOne(contexts[i], baseUrl, r, c.vp.name, c.scheme, cfg, outDir, deadline, signInPath(cfg, login))))));
     }
   } finally {
     await Promise.all(contexts.map((c) => c.close()));
@@ -84,12 +89,12 @@ export async function captureAll(
 }
 
 /** Shoots one page again in a fresh context, to tell a real failure from a flaky one. */
-export async function captureAgain(browser: Browser, baseUrl: string, shot: Shot, cfg: Config, outDir: string, deadline: number): Promise<Shot> {
+export async function captureAgain(browser: Browser, baseUrl: string, shot: Shot, cfg: Config, outDir: string, deadline: number, login: SavedLogin | null = null): Promise<Shot> {
   const vp = cfg.viewports.find((v) => v.name === shot.viewport)!;
-  const ctx = await newContext(browser, vp, shot.scheme);
+  const ctx = await newContext(browser, vp, shot.scheme, baseUrl, login);
   try {
     mkdirSync(outDir, { recursive: true });
-    return await captureOne(ctx, baseUrl, { pattern: shot.route, url: shot.url, distance: 0 }, shot.viewport, shot.scheme, cfg, outDir, deadline);
+    return await captureOne(ctx, baseUrl, { pattern: shot.route, url: shot.url, distance: 0 }, shot.viewport, shot.scheme, cfg, outDir, deadline, signInPath(cfg, login));
   } finally {
     await ctx.close();
   }
@@ -104,9 +109,10 @@ async function captureOne(
   cfg: Config,
   outDir: string,
   deadline: number,
+  loginPath: string,
 ): Promise<Shot> {
   const id = shotId(route.pattern, viewport, scheme);
-  const shot: Shot = { id, route: route.pattern, url: route.url, viewport, scheme, bands: [], width: 0, height: 0, cutAt: null, loadError: null, consoleErrors: [], failedRequests: [], overflowX: 0 };
+  const shot: Shot = { id, route: route.pattern, url: route.url, viewport, scheme, bands: [], width: 0, height: 0, cutAt: null, loadError: null, signedOut: null, consoleErrors: [], failedRequests: [], overflowX: 0 };
   const left = deadline - Date.now();
   if (left < 5000) {
     shot.loadError = 'Ran out of time before this page.';
@@ -131,6 +137,10 @@ async function captureOne(
     const res = await page.goto(baseUrl + route.url, { waitUntil: 'load', timeout: Math.min(90_000, left) });
     if (res && res.status() >= 400) shot.loadError = `Page returned HTTP ${res.status()}.`;
     await page.waitForLoadState('networkidle', { timeout: Math.min(10_000, Math.max(1000, deadline - Date.now())) }).catch(() => {});
+    if (landedOnSignIn(route.url, page.url(), loginPath)) {
+      shot.signedOut = new URL(page.url()).pathname;
+      return shot;
+    }
     await page.addStyleTag({ content: HIDE_DEV_UI });
     if (scheme === 'dark' && cfg.darkSelector) await page.evaluate(applyDarkSelector, cfg.darkSelector);
     await page.evaluate(() => document.fonts?.ready);

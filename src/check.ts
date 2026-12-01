@@ -1,6 +1,5 @@
 // One full check: what changed, plain code checks, which pages render it,
 // before/after screenshots, pixel diff, the judge, and the decision.
-import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +8,8 @@ import { chromium, type Browser } from 'playwright';
 import { addedLines, fastChecks, isUiFile, removedText, type CodeFinding } from './checks.ts';
 import { BAND, captureAgain, captureAll, type Shot } from './capture.ts';
 import type { Config } from './config.ts';
-import { startDevServer, type DevServer } from './devserver.ts';
+import { buildCopy, startDevServer, type DevServer } from './devserver.ts';
+import { loadLogin, type SavedLogin } from './auth.ts';
 import { diffPair, newPageParts, type Part } from './pixeldiff.ts';
 import { readTaste, runJudge, type JudgeFinding, type JudgePart } from './judge.ts';
 import type { Repo } from './repo.ts';
@@ -112,7 +112,7 @@ export async function runCheck(input: CheckInput): Promise<RunResult> {
 
     if (cfg.buildCommand.length) {
       t = Date.now();
-      const [b, a] = await Promise.all([build(beforeDir, cfg), build(afterDir, cfg)]);
+      const [b, a] = await Promise.all([buildCopy(beforeDir, cfg), buildCopy(afterDir, cfg)]);
       lap('build', t);
       if (a && !b) {
         result.hardFailures.push({ shot: null, problem: `The build fails after this change. ${a}`, fix: 'Fix the error so the build succeeds.' });
@@ -149,8 +149,9 @@ export async function runCheck(input: CheckInput): Promise<RunResult> {
 
     t = Date.now();
     browser = await chromium.launch({ headless: true });
+    const login = loadLogin(repo);
     if (found.routes.some((r) => !r.url)) {
-      const s = await findSamples(browser, [before.url, after.url], found.routes, deadline);
+      const s = await findSamples(browser, [before.url, after.url], found.routes, deadline, login);
       found.routes = s.routes;
       result.routes = s.routes;
       result.notChecked.push(...s.notChecked);
@@ -159,12 +160,12 @@ export async function runCheck(input: CheckInput): Promise<RunResult> {
       t = Date.now();
     }
     const [bShots, aShots] = await Promise.all([
-      captureAll(browser, before.url, found.routes, cfg, join(runDir, 'before'), deadline),
-      captureAll(browser, after.url, found.routes, cfg, join(runDir, 'after'), deadline),
+      captureAll(browser, before.url, found.routes, cfg, join(runDir, 'before'), deadline, login),
+      captureAll(browser, after.url, found.routes, cfg, join(runDir, 'after'), deadline, login),
     ]);
     lap('screenshots', t);
     t = Date.now();
-    await confirmFailures(browser, before.url, after.url, bShots, aShots, cfg, runDir, deadline);
+    await confirmFailures(browser, before.url, after.url, bShots, aShots, cfg, runDir, deadline, login);
     lap('recheck', t);
     await Promise.all(servers.map((s) => s.stop()));
 
@@ -226,17 +227,6 @@ function finish(result: RunResult, started: number): RunResult {
   return result;
 }
 
-/** Runs the config's build command in one copy. Returns null on success, else the tail of its output. */
-function build(dir: string, cfg: Config): Promise<string | null> {
-  const [cmd, ...args] = cfg.buildCommand;
-  return new Promise((resolve) => {
-    execFile(cmd, args, { cwd: dir, timeout: cfg.devReadyTimeoutMs, maxBuffer: 32 * 1024 * 1024, env: { ...process.env, NODE_ENV: 'development' } }, (err, stdout, stderr) => {
-      if (!err) return resolve(null);
-      const tail = `${stdout}\n${stderr}`.split('\n').filter((l) => l.trim()).slice(-10).join('\n');
-      resolve(`Build command ${cfg.buildCommand.join(' ')} ${err.killed ? 'timed out' : `exited with ${err.code}`}.${tail ? `\n${tail}` : ''}`);
-    });
-  });
-}
 
 /**
  * One judge part per changed crop, with plain-words notes. The same crop on several
@@ -293,6 +283,11 @@ async function comparePairs(bShots: Shot[], aShots: Shot[], runDir: string, resu
     pairs.push(pair);
     const where = `${a.url} (${a.viewport}, ${a.scheme})`;
 
+    const signedOut = a.signedOut ?? b.signedOut;
+    if (signedOut) {
+      result.notChecked.push(`${a.id}: sent to the sign-in page (${signedOut}), so it was not checked. Run "bulletproof-ui login" to sign in, or again if the saved login expired.`);
+      continue;
+    }
     if (a.loadError && b.loadError) {
       result.notChecked.push(`${a.id}: the page did not load before or after the change (${a.loadError}).`);
       continue;
@@ -354,6 +349,7 @@ async function confirmFailures(
   cfg: Config,
   runDir: string,
   deadline: number,
+  login: SavedLogin | null,
 ): Promise<void> {
   const byId = new Map(bShots.map((s) => [s.id, s]));
   const suspects = aShots.filter((a) => {
@@ -363,8 +359,8 @@ async function confirmFailures(
   const recheck = async (a: Shot) => {
     const b = byId.get(a.id)!;
     const [a2, b2] = await Promise.all([
-      captureAgain(browser, afterUrl, a, cfg, join(runDir, 'recheck', 'after'), deadline),
-      captureAgain(browser, beforeUrl, b, cfg, join(runDir, 'recheck', 'before'), deadline),
+      captureAgain(browser, afterUrl, a, cfg, join(runDir, 'recheck', 'after'), deadline, login),
+      captureAgain(browser, beforeUrl, b, cfg, join(runDir, 'recheck', 'before'), deadline, login),
     ]);
     if (/Ran out of time/.test(a2.loadError ?? '') || /Ran out of time/.test(b2.loadError ?? '')) return;
     if (a.loadError && !a2.loadError) Object.assign(a, { ...a2, consoleErrors: a.consoleErrors, failedRequests: a.failedRequests, loadError: null });

@@ -63,6 +63,19 @@ node src/cli.ts check --repo /path/to/your/next-app --request "what you asked fo
 It compares against the last check that passed, as long as nothing was committed
 since, and otherwise against `HEAD`. `--base <ref>` picks another starting point.
 
+For pages behind a sign-in, sign in once:
+
+```bash
+node src/cli.ts login --repo /path/to/your/next-app --path /account
+```
+
+It starts the app, opens `/account` in a browser window, and saves the session
+when you close the window, in `.git/bulletproof/login.json` (never committed;
+delete it to sign out). Every check loads it. A page that still lands on the
+sign-in page, because the login is missing or expired, is listed as not
+checked, never passed. `--url http://localhost:3000/account` signs in on an app
+you already have running instead.
+
 ## What it checks
 
 | Check | How | Blocks? |

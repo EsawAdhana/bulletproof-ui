@@ -36,8 +36,9 @@ file is how to work on the code.
 4. **Gate** (`src/hooks.ts` `stop`): block with the findings, or allow with the
    review page link (`src/review.ts`).
 
-State lives in `<git-common-dir>/bulletproof/` (sessions, runs, config), never in
-the working tree.
+State lives in `<git-common-dir>/bulletproof/` (sessions, runs, config, the saved
+login from `src/auth.ts`), never in the working tree. A page that lands on the
+sign-in page is not checked (`Shot.signedOut`).
 
 ## Rules that must not break
 

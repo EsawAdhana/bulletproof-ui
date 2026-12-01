@@ -5,6 +5,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { login, loginFile } from './auth.ts';
 import { runCheck } from './check.ts';
 import { configPaths, loadConfig } from './config.ts';
 import { cursorHooksInstalled, emptyAnswer, handleCursorHook, installCursorHooks, type CursorInput } from './cursor.ts';
@@ -35,11 +36,15 @@ async function main(argv: string[]): Promise<number> {
       return init(rest);
     case 'check':
       return check(rest);
+    case 'login':
+      return loginCmd(rest);
     default:
       process.stdout.write(`Usage:
   bulletproof-ui init [--repo <path>] [--agent claude|cursor]
                                             install the agent's hooks for one repo (not committed)
   bulletproof-ui check [--base <ref>]       check the working tree's UI changes by hand (default: since the last pass, else HEAD)
+  bulletproof-ui login [--path <page>] [--url <url>]
+                                            sign in once in a browser window; every check then loads that session
   bulletproof-ui hook <event>               called by Claude Code's hooks
   bulletproof-ui cursor-hook <event>        called by Cursor's hooks
 `);
@@ -180,6 +185,20 @@ async function check(args: string[]): Promise<number> {
   else if (r.status === 'pass') out('Next: nothing to fix. Later checks compare with this state.');
   else out('Nothing to check: no UI file changed since the base.');
   return r.status === 'block' ? 1 : 0;
+}
+
+async function loginCmd(args: string[]): Promise<number> {
+  const { values } = parseArgs({ args, options: { repo: { type: 'string' }, path: { type: 'string' }, url: { type: 'string' } } });
+  const repo = findRepo(resolve(values.repo ?? process.cwd()));
+  if (!repo) throw new Error('Not inside a git repository.');
+  mkdirSync(repo.stateDir, { recursive: true });
+  const saved = await login(repo, loadConfig(repo), { url: values.url, path: values.path, say: (l) => process.stdout.write(l + '\n') });
+  process.stdout.write(
+    `Saved the login in ${loginFile(repo)} (it holds your session: it stays in .git and is never committed; delete it to sign out).` +
+      (saved.loginPath ? ` A page that sends a check to ${saved.loginPath} is listed as not checked.` : ' The page did not redirect to a sign-in page, so set auth.loginPath in the config to catch an expired login.') +
+      '\n',
+  );
+  return 0;
 }
 
 main(process.argv.slice(2)).then(

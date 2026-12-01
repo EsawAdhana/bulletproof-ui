@@ -6,6 +6,7 @@ import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import { parseSync } from 'oxc-parser';
 import { ResolverFactory } from 'oxc-resolver';
 import type { Browser } from 'playwright';
+import { stateFor, type SavedLogin } from './auth.ts';
 import type { Config } from './config.ts';
 
 const SOURCE_EXT = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.css', '.scss']);
@@ -188,16 +189,20 @@ function staticParent(pattern: string): string {
  * page. The before copy is tried first, since a page must exist before to be compared.
  * A route with no link to it anywhere is listed as not checked.
  */
-export async function findSamples(browser: Browser, bases: string[], routes: Route[], deadline: number): Promise<RouteResult> {
+export async function findSamples(browser: Browser, bases: string[], routes: Route[], deadline: number, login: SavedLogin | null = null): Promise<RouteResult> {
   if (routes.every((r) => r.url)) return { routes, notChecked: [] };
-  const ctx = await browser.newContext();
+  const contexts = new Map<string, Awaited<ReturnType<Browser['newContext']>>>();
+  const contextFor = async (base: string) => {
+    if (!contexts.has(base)) contexts.set(base, await browser.newContext({ storageState: stateFor(login, base) }));
+    return contexts.get(base)!;
+  };
   const seen = new Map<string, string[]>();
   const linksOn = async (base: string, path: string): Promise<string[]> => {
     const key = base + path;
     if (seen.has(key)) return seen.get(key)!;
     let paths: string[] = [];
     if (deadline - Date.now() > 15_000) {
-      const page = await ctx.newPage();
+      const page = await (await contextFor(base)).newPage();
       try {
         await page.goto(key, { waitUntil: 'load', timeout: Math.min(60_000, deadline - Date.now() - 10_000) });
         await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
@@ -238,7 +243,7 @@ export async function findSamples(browser: Browser, bases: string[], routes: Rou
       else notChecked.push(`${r.pattern}: dynamic route with no sample URL, and no page this check visited links to one (add one under "routes" in the config).`);
     }
   } finally {
-    await ctx.close();
+    await Promise.all([...contexts.values()].map((c) => c.close()));
   }
   return { routes: out, notChecked };
 }

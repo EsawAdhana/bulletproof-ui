@@ -54,6 +54,12 @@ export const Config = z.object({
     { name: 'desktop', width: 1280, height: 800 },
   ]),
   schemes: z.array(z.enum(['light', 'dark'])).default(['light', 'dark']),
+  /**
+   * Signed-in pages. `bulletproof-ui login` saves a session that every check loads. loginPath
+   * is where the app sends a signed-out visitor (found by login when empty); a page that
+   * lands there is listed as not checked.
+   */
+  auth: z.object({ loginPath: z.string().default('') }).prefault({}),
   /** CSS selectors for live data that changes between loads; painted over in both shots. */
   mask: z.array(z.string()).default([]),
   fixedTime: z.string().default('2026-11-05T17:00:00-08:00'),
