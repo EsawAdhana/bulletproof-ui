@@ -267,7 +267,12 @@ export function pinFixedElements(): void {
   const fixed = all.filter((el) => getComputedStyle(el).position === 'fixed' && !trapped(el));
   const sticky = all.filter((el) => getComputedStyle(el).position === 'sticky');
   const shift = new Map<Element, number>();
-  const plan = fixed.map((el) => {
+  // A closed drawer parked beside the screen would widen the page once pinned.
+  const onScreen = fixed.filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.right > 0 && r.left < innerWidth;
+  });
+  const plan = onScreen.map((el) => {
     const r = el.getBoundingClientRect();
     // Nested fixed elements move with the outermost one.
     let outer: Element | null = null;
