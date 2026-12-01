@@ -13,6 +13,12 @@ describe('landing on the sign-in page', () => {
     ['/a', 'http://h/welcome?next=/a', '/welcome', true],
     ['/a', 'http://h/sign-in', '/welcome', false],
     ['/welcome/terms', 'http://h/welcome', '/welcome', false],
+    // An app that sends signed-out visitors to its home page.
+    ['/account', 'http://h/', '/', true],
+    ['/', 'http://h/', '/', false],
+    // Whole path segments only: /auth is not /authors.
+    ['/authors/x', 'http://h/authors', '/auth', false],
+    ['/a', 'http://h/auth/step-2', '/auth', true],
   ])('%s landing on %s (sign-in path %j): %s', (requested, landed, loginPath, yes) => {
     expect(landedOnSignIn(requested, landed, loginPath)).toBe(yes);
   });

@@ -58,12 +58,19 @@ export function signInPath(cfg: Config, login: SavedLogin | null): string {
 
 const SIGN_IN_WORDS = /(^|[/._-])(log-?in|sign-?in|signin|auth)([/._-]|$)/i;
 
+/** True when `path` is the page at `base` or below it, by whole segments (/auth is not /authors). */
+export function onPath(path: string, base: string): boolean {
+  if (base === '/') return path === '/';
+  const b = base.replace(/\/$/, '');
+  return path === b || path.startsWith(b + '/');
+}
+
 /** True when a visit to `requested` ended up on the sign-in page instead. */
 export function landedOnSignIn(requested: string, landed: string, loginPath: string): boolean {
   const want = new URL(requested, 'http://x').pathname;
   const got = new URL(landed, 'http://x').pathname;
   if (got === want) return false;
-  if (loginPath) return got.startsWith(loginPath) && !want.startsWith(loginPath);
+  if (loginPath) return onPath(got, loginPath) && !onPath(want, loginPath);
   return SIGN_IN_WORDS.test(got) && !SIGN_IN_WORDS.test(want);
 }
 
@@ -115,7 +122,7 @@ export async function login(repo: Repo, cfg: Config, opts: LoginOptions = {}): P
         say('Sign in in the browser window that opened, then close the window.');
         await page.waitForEvent('close', { timeout: 15 * 60_000 });
       }
-      if (loginPath && new URL(last).pathname.startsWith(loginPath)) {
+      if (loginPath && onPath(new URL(last).pathname, loginPath)) {
         throw new Error('The window was closed on the sign-in page, so no login was saved. Run login again and sign in before closing it.');
       }
       const saved: SavedLogin = { loginPath, savedAt: new Date().toISOString(), state: await ctx.storageState() };
