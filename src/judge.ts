@@ -83,7 +83,7 @@ ${input.request || '(The request was not available. Judge the change on its own.
 2. Anything the developer asked for is expected to change. Anything else that looks different is a problem. Content that only moved down or up because something was added above it is fine and is not shown.
 3. New work must look like the rest of the app: same spacing, type sizes, colors, radius and components as the surrounding UI. Compare against the BEFORE side and the app's existing components.
 4. Look for what a user would hit: text cut off or overlapping, things too small to tap on a phone, low contrast (especially in dark mode), broken alignment, layout that only works at one width.
-5. Use "block" only when you are confident the developer would send it back. Use "unsure" when it is a judgment call they should make. Do not report things that are fine, and do not report anything that looks the same in BEFORE.
+5. Use "block" only when you are confident the developer would send it back. Use "unsure" when it is a judgment call they should make. Something wrong in AFTER that no line of the diff could have caused, such as text blanked out in a section the change did not touch, is often a screenshot glitch: use "unsure" for it. Do not report things that are fine, and do not report anything that looks the same in BEFORE.
 6. Each finding names the part id, the problem in one plain sentence, and the fix in one plain sentence.
 ${previous}
 ## Code problems already found by plain checks (already reported; do not repeat them)

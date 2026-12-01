@@ -34,5 +34,19 @@ only false findings are not. On the 2026-11-30 set it cost $1.36 against $17.27
 for the full replay, but it cannot show new false blocks on parts the labeled
 replay passed.
 
+On 2026-11-30 this compared three versions of the block line over the 28 labeled
+parts the replay had blocked (23 with a real problem, 4 with only false findings,
+1 unsure). The judge varies from run to run by a part or two.
+
+| Prompt | Real still blocked | False still blocked |
+|---|---|---|
+| Before | 17 of 23 | 1 of 4 |
+| Glitches, looks set on purpose, and ambiguous wording all "unsure" | 12 of 23 | 0 of 4 |
+| Only a glitch no line of the diff could cause is "unsure" (shipped) | 16 of 23 | 0 of 4 |
+
+The broad version also marked changes nobody asked for as "unsure", such as a
+whole new section where the request asked for a one-line box, so it shipped
+only the glitch rule.
+
 A finding is real when a picky developer would send the change back for it.
 False is a misread, something not in the screenshot, or not a problem.
