@@ -72,7 +72,7 @@ ${changedParts
   .join('') || '<p class="muted">No screenshot changed.</p>'}
 
 <h2>Unchanged screenshots (${sameShots.length})</h2>
-${sameShots.map((s) => `<div class="shot"><p class="where">${esc(s.id)}${s.after.length > 1 ? ` · top ${s.after.length > 1 ? 'band' : ''} of ${s.after.length}` : ''}</p><div class="pair labels"><span>Before</span><span>After</span></div><div class="pair"><img src="${rel(s.before[0])}" alt="Before"><img src="${rel(s.after[0])}" alt="After"></div></div>`).join('') || '<p class="muted">None.</p>'}
+${sameShots.map((s) => `<div class="shot"><p class="where">${esc(s.id)}${s.after.length > 1 ? ` · top band of ${s.after.length}` : ''}</p><div class="pair labels"><span>Before</span><span>After</span></div><div class="pair"><img src="${rel(s.before[0])}" alt="Before"><img src="${rel(s.after[0])}" alt="After"></div></div>`).join('') || '<p class="muted">None.</p>'}
 </main></body></html>`;
   const file = join(r.runDir, 'review.html');
   writeFileSync(file, html);
