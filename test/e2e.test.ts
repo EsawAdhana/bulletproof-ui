@@ -12,6 +12,7 @@ import { takeSnapshot } from '../src/snapshot.ts';
 import { handleHook } from '../src/hooks.ts';
 import { handleCursorHook } from '../src/cursor.ts';
 import { loadSession } from '../src/session.ts';
+import sharp from 'sharp';
 import { edit, makeFixtureRepo, makeRepo, ROOT, sh, write } from './helpers.ts';
 
 const FAKE_JUDGE = ['node', join(ROOT, 'test', 'fake-judge.mjs')];
@@ -325,6 +326,51 @@ describe('end to end on a page that is new in this change', () => {
     expect(problems).toMatch(/boom on the new page/);
     expect(problems).toMatch(/scrolls sideways/);
     expect(r.status).toBe('block');
+  }, 60_000);
+});
+
+describe('end to end with fixed and sticky elements', () => {
+  // A page that has scrolled itself (an anchor, autofocus, restored scroll) used to get its
+  // fixed bar drawn wherever the viewport was, so the bar landed mid-page over content.
+  const BARS = `<!doctype html><meta name="viewport" content="width=device-width"><style>
+body{margin:0;padding-bottom:80px} p{font:16px sans-serif;margin:0;line-height:25px}
+#top{position:sticky;top:0;height:40px;background:rgb(0,0,255)}
+#bar{position:fixed;left:0;right:0;bottom:0;height:60px;background:rgb(255,0,0)}
+#help{position:fixed;right:16px;bottom:76px;width:40px;height:40px;background:rgb(0,255,0)}
+#head{position:fixed;top:0;left:0;width:60px;height:20px;background:rgb(255,0,255)}
+</style><div id="top"></div>${lines(300).map((l) => `<p>${l}</p>`).join('')}<div id="bar"></div><div id="help"></div><div id="head"></div><script>scrollTo(0, 3000)</script>\n`;
+
+  /** Rows of the page (top to bottom, across bands) whose pixel at x is exactly rgb. */
+  async function rowsOf(bands: string[], x: number, rgb: [number, number, number]): Promise<number[]> {
+    const rows: number[] = [];
+    let y0 = 0;
+    for (const band of bands) {
+      const { data, info } = await sharp(band).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      for (let y = 0; y < info.height; y++) {
+        const i = (y * info.width + x) * 3;
+        if (data[i] === rgb[0] && data[i + 1] === rgb[1] && data[i + 2] === rgb[2]) rows.push(y0 + y);
+      }
+      y0 += info.height;
+    }
+    return rows;
+  }
+  const span = (rows: number[]) => (rows.length ? [rows[0], rows[rows.length - 1] + 1, rows.length] : []);
+
+  it('draws each fixed element once, top ones at the top and bottom ones at the bottom, and sticky ones where they sit', async () => {
+    const r = await staticScenario((root) => edit(root, 'long.html', 'Line 5 of', 'Line five of'), ['long.html'], {
+      site: { 'long.html': BARS },
+      cfg: { pages: ['/long.html'] },
+    });
+    const shot = r.shots[0];
+    const height = 40 + 300 * 25 + 80;
+    expect(span(await rowsOf(shot.after, 10, [255, 0, 0]))).toEqual([height - 60, height, 60]);
+    expect(span(await rowsOf(shot.after, 390 - 36, [0, 255, 0]))).toEqual([height - 116, height - 76, 40]);
+    expect(span(await rowsOf(shot.after, 10, [255, 0, 255]))).toEqual([0, 20, 20]);
+    expect(span(await rowsOf(shot.after, 200, [0, 0, 255]))).toEqual([0, 40, 40]);
+    // The same in both copies, so the bars are not a change.
+    expect(shot.parts).toHaveLength(1);
+    expect(shot.parts[0].top).toBeLessThan(400);
+    expect(r.status).toBe('pass');
   }, 60_000);
 });
 

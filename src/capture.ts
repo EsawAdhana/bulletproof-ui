@@ -139,6 +139,7 @@ async function captureOne(
     // to fit wide content, which grows innerWidth and hides the overflow.
     const deviceWidth = page.viewportSize()!.width;
     shot.overflowX = await page.evaluate((w) => Math.max(0, document.documentElement.scrollWidth - w), deviceWidth);
+    await page.evaluate(pinFixedElements);
     const size = await page.evaluate(() => ({
       w: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth ?? 0),
       h: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0),
@@ -165,6 +166,53 @@ async function captureOne(
     await page.close();
   }
   return shot;
+}
+
+/**
+ * Chromium draws fixed elements wherever the viewport is when it shoots past it, so a
+ * bottom bar or help button lands mid-page over content, at a spot that depends on how
+ * far the page scrolled itself. Pin each into the page instead: ones that sit in the top
+ * half of the screen where they are on the first screen, ones in the bottom half at the
+ * very bottom of the page, where a user sees them once scrolled to the end. Sticky
+ * elements stay where they sit in the flow. Runs in the page; must not use outer scope.
+ */
+export function pinFixedElements(): void {
+  scrollTo(0, 0);
+  const vh = innerHeight;
+  const doc = document.documentElement;
+  const pageHeight = Math.max(doc.scrollHeight, document.body?.scrollHeight ?? 0);
+  const set = (el: HTMLElement, props: Record<string, string>) => {
+    for (const [k, v] of Object.entries(props)) el.style.setProperty(k, v, 'important');
+  };
+  // A fixed element inside a transformed (or filtered, or contained) ancestor scrolls with
+  // the page already: that ancestor, not the viewport, is what it is fixed to.
+  const trapped = (el: Element) => {
+    for (let a = el.parentElement; a && a !== doc; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.transform !== 'none' || cs.filter !== 'none' || cs.perspective !== 'none' || /paint|layout|strict|content/.test(cs.contain) || /transform|filter/.test(cs.willChange)) return true;
+    }
+    return false;
+  };
+  const all = [...document.querySelectorAll<HTMLElement>('body *')];
+  const fixed = all.filter((el) => getComputedStyle(el).position === 'fixed' && !trapped(el));
+  const sticky = all.filter((el) => getComputedStyle(el).position === 'sticky');
+  const shift = new Map<Element, number>();
+  const plan = fixed.map((el) => {
+    const r = el.getBoundingClientRect();
+    // Nested fixed elements move with the outermost one.
+    let outer: Element | null = null;
+    for (let a = el.parentElement; a; a = a.parentElement) if (fixed.includes(a as HTMLElement)) outer = a;
+    const dy = outer ? (shift.get(outer) ?? 0) : r.top + r.height / 2 > vh / 2 ? Math.max(0, pageHeight - vh) : 0;
+    shift.set(el, dy);
+    return { el, top: r.top + dy, left: r.left, w: el.offsetWidth, h: el.offsetHeight, shown: r.width > 0 && r.height > 0 };
+  });
+  for (const el of sticky) set(el, { position: 'relative', top: 'auto', bottom: 'auto', left: 'auto', right: 'auto' });
+  for (const p of plan) {
+    if (!p.shown) continue;
+    set(p.el, { position: 'absolute', top: '0px', left: '0px', right: 'auto', bottom: 'auto', margin: '0px', width: `${p.w}px`, height: `${p.h}px`, 'box-sizing': 'border-box' });
+    const m = p.el.getBoundingClientRect();
+    set(p.el, { top: `${p.top - m.top}px`, left: `${p.left - m.left}px` });
+  }
 }
 
 /**

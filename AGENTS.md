@@ -24,7 +24,8 @@ file is how to work on the code.
      config's `pages` for a static site.
    - `src/devserver.ts` + `src/capture.ts`: one dev server per copy; Playwright
      screenshots at each viewport and color scheme, clock frozen, in 4000px
-     bands down to `maxShotHeight`.
+     bands down to `maxShotHeight`. Fixed elements are pinned to the top or
+     bottom of the page first (`pinFixedElements`).
    - `src/pixeldiff.ts`: lines the two pages up row by row (moved content is not
      a change) and cuts each changed area into a part the model sees at full size.
    - `src/check.ts` `judgeParts`: one judge part per changed area; identical

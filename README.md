@@ -80,7 +80,9 @@ Screenshots are taken at phone and desktop width, light and dark, with the clock
 frozen, from two copies of the app: "before" (the session's start) and "after"
 (the start plus only this session's edits, so other windows' work is never
 blamed). Each page is shot top to bottom, up to `maxShotHeight` (30,000px by
-default). Bulletproof lines the two pages up row by row, so content that only
+default). Fixed bars and buttons are drawn once, at the top or the very bottom
+of the page, so where the page happened to scroll never moves them. Bulletproof
+lines the two pages up row by row, so content that only
 moved down is not called a change, and the judge sees every changed area at
 full size, in parallel calls. A page that is new in the change is judged whole,
 on its own. Anything it could not look at (a page cut short,

@@ -79,6 +79,7 @@ ${input.request || '(The request was not available. Judge the change on its own.
 
 ## How to judge
 1. Every changed part of every page is attached below as two images: BEFORE, then AFTER. Changes are outlined in red. A dashed red line on one side marks where content was added on the other side. Look at every image.
+   Each page is shot top to bottom. Fixed elements (headers, bottom bars, floating buttons) are drawn once: ones fixed near the top of the screen at the top of the page, ones fixed near the bottom at the very bottom of the page, where a user sees them once scrolled to the end. Content scrolls under them, so a fixed bar over content is only a problem at the very end of the page.
 2. Anything the developer asked for is expected to change. Anything else that looks different is a problem. Content that only moved down or up because something was added above it is fine and is not shown.
 3. New work must look like the rest of the app: same spacing, type sizes, colors, radius and components as the surrounding UI. Compare against the BEFORE side and the app's existing components.
 4. Look for what a user would hit: text cut off or overlapping, things too small to tap on a phone, low contrast (especially in dark mode), broken alignment, layout that only works at one width.
