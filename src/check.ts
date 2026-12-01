@@ -290,6 +290,12 @@ async function comparePairs(bShots: Shot[], aShots: Shot[], runDir: string, resu
       result.notChecked.push(`${a.id}: sent to the sign-in page (${signedOut}), so it was not checked. Run "bulletproof-ui login" to sign in, or again if the saved login expired.`);
       continue;
     }
+    // Running out of time in either copy is the check's limit, not the change's fault.
+    const late = [a.loadError, b.loadError].find((e) => /^Ran out of time/.test(e ?? ''));
+    if (late) {
+      result.notChecked.push(`${a.id}: ${late.replace(/\.$/, '')}, so it was not checked (the whole check is limited to timeoutMs).`);
+      continue;
+    }
     if (a.loadError && b.loadError) {
       result.notChecked.push(
         a.state

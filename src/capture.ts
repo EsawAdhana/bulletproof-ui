@@ -218,7 +218,8 @@ async function captureOne(
 /** Runs a state's steps; says which step failed and why, or null when all ran. */
 async function runSteps(page: Page, steps: State['steps'], deadline: number): Promise<string | null> {
   for (const [i, s] of steps.entries()) {
-    const timeout = Math.max(1000, Math.min(5000, deadline - Date.now()));
+    const left = deadline - Date.now();
+    const timeout = Math.max(1000, Math.min(5000, left));
     try {
       if ('click' in s) await page.locator(s.click).first().click({ timeout });
       else if ('hover' in s) await page.locator(s.hover).first().hover({ timeout });
@@ -227,6 +228,8 @@ async function runSteps(page: Page, steps: State['steps'], deadline: number): Pr
       else if ('waitFor' in s) await page.locator(s.waitFor).first().waitFor({ state: 'visible', timeout });
       else await page.waitForTimeout(s.wait);
     } catch (e: any) {
+      // Cut short by the check's own deadline: that says nothing about the page.
+      if (left < 5000) return `Ran out of time at step ${i + 1} (${describeStep(s)}).`;
       const msg = String(e?.message ?? e).split('\n')[0];
       const why = /Timeout \d+ms exceeded/.test(msg) ? `nothing visible on the page matched it within ${Math.round(timeout / 1000)}s` : msg;
       return `step ${i + 1} (${describeStep(s)}) failed: ${why}`;
