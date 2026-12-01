@@ -107,6 +107,13 @@ function score(dir: string, labelsFile: string): void {
     return s;
   };
   const caught = (src: Source) => [...realShots].filter((k) => flagged(src).has(k)).length;
+  // Screenshots the new judge was shown (or saw as an identical twin). The rest were over
+  // judge.maxParts, which a real check lists as not checked: partial, not a pass.
+  const shown = new Set<string>();
+  for (const r of replays) for (const [id, same] of Object.entries(r.twins ?? {})) for (const x of [id, ...same]) shown.add(`${r.project}/${r.run}/${shotOf(x)}`);
+  const missedNew = [...realShots].filter((k) => !flagged('new').has(k));
+  const unseen = missedNew.filter((k) => !shown.has(k)).length;
+  const overLimit = replays.filter((r) => r.judged >= 64).length;
 
   const o = findingRow('old');
   const n = findingRow('new');
@@ -121,6 +128,8 @@ function score(dir: string, labelsFile: string): void {
     `| Real / false / unsure | ${o.real} / ${o.fals} / ${o.uns} | ${n.real} / ${n.fals} / ${n.uns} |`,
     `| Precision (real of real + false) | ${o.precision} | ${n.precision} |`,
     `| Screenshots with a real problem it caught (of ${realShots.size}) | ${caught('old')} (${pct(caught('old'), realShots.size)}) | ${caught('new')} (${pct(caught('new'), realShots.size)}) |`,
+    '',
+    `The new judge missed ${missedNew.length} screenshot(s) with a real problem; ${unseen} of them it was never shown, because the run had more changed areas than judge.maxParts (64). A real check lists those as not checked and says "partial", so they are not passes. ${overLimit} of ${replays.length} runs went over the limit.`,
     '',
     `Judge cost for the replay: $${replays.reduce((s, r) => s + (r.costUsd ?? 0), 0).toFixed(2)} as the CLI reports it, ${replays.filter((r) => r.error).length} run(s) with a judge error.`,
     '',

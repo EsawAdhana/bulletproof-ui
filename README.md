@@ -86,6 +86,26 @@ on its own. Anything it could not look at (a page cut short,
 more changed areas than `judge.maxParts`, a judge that failed or is logged out)
 is listed as not checked, and the check says "partial" instead of "pass".
 
+## How well the judge does
+
+The eval replays today's pixel diff and judge over 23 past runs from Stanford
+Root and a CS 145 study guide where the judge had blocked. Every block finding
+from either judge was labeled real or false without knowing which one wrote it
+([eval/README.md](eval/README.md)).
+
+| | Judge at the time | Today's judge |
+|---|---|---|
+| Findings that were real | 12 of 39 (31%) | 25 of 29 (86%) |
+| Screenshots with a real problem it caught | 15 of 28 | 25 of 28 |
+
+Most of the old false findings (21 of 27) described something that was not in
+the screenshot: a link that was there, a normal gap, or a fixed bottom bar that a
+full-page capture draws halfway down the page. The old judge looked at whole
+pages at once; today's sees each changed area at full size. The labels were
+made by Claude agents, not by hand, and the 28 screenshots are the ones where
+either judge found something real, so a problem both missed is not counted. One
+unsure finding per judge is left out.
+
 ## Config
 
 Optional, in `bulletproof.config.json` at the repo root or in

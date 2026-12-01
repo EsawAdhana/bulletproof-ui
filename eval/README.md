@@ -17,7 +17,8 @@ take almost no extra disk until the originals are pruned.
    `{"<id>": {"label": "real" | "false" | "unsure", "why": "..."}}`.
 3. `node eval/score.ts score` writes `results/<date>/RESULTS.md`: precision of
    each judge (real findings out of real plus false) and how many screenshots
-   with a real problem each one caught.
+   with a real problem each one caught, and how many misses the new judge was
+   never shown because the run went over `judge.maxParts`.
 
 A finding is real when a picky developer would send the change back for it.
 False is a misread, something not in the screenshot, or not a problem.
