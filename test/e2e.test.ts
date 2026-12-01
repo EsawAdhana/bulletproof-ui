@@ -325,4 +325,22 @@ describe('end to end through the hook and the CLI', () => {
     expect(first.systemMessage).toMatch(/Bulletproof checked 2 page\(s\)/);
     expect(await handleHook('stop', { session_id: 'p', cwd: root, stop_hook_active: true })).toBeNull();
   }, 60_000);
+
+  it('compares a hand check with the last passing check, so an agent never has to commit', async () => {
+    const root = siteRepo();
+    const check = () => JSON.parse(execFileSync(process.execPath, [join(ROOT, 'src', 'cli.ts'), 'check', '--repo', root, '--json'], { encoding: 'utf8', env: process.env }));
+    writeFileSync(join(root, 'site.js'), "document.getElementById('note').textContent = 'Changed';\n");
+    const first = check();
+    expect(first.base).toBe('HEAD');
+    expect(first.status).toBe('pass');
+    const again = check();
+    expect(again.base).toMatch(/^the last passing check/);
+    expect(again.status).toBe('skipped');
+    edit(root, 'about.html', '<h1>About</h1>', '<h1>About us</h1>');
+    const third = check();
+    expect(third.changed).toEqual(['about.html']);
+    // A commit makes the last pass stale: compare with HEAD again.
+    sh(root, 'git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'next']);
+    expect(check().base).toBe('HEAD');
+  }, 120_000);
 });
