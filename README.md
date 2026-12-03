@@ -12,6 +12,9 @@ listed as "not checked", never as passed.
 Works with Claude Code and Cursor, on Next.js app-router apps and static
 sites (plain HTML, or HTML built from sources by a script).
 
+The CS146S final report is [docs/final-report.md](docs/final-report.md), and
+the AI code review of the final release is [docs/code-review.md](docs/code-review.md).
+
 ## Alpha demo
 
 A real Claude Code session on [Stanford Root](https://stanfordroot.com). The
@@ -107,7 +110,8 @@ is listed as not checked, and the check says "partial" instead of "pass".
 The eval replays today's pixel diff and judge over 23 past runs from Stanford
 Root and a CS 145 study guide where the judge had blocked. Every block finding
 from either judge was labeled real or false without knowing which one wrote it
-([eval/README.md](eval/README.md)).
+([eval/README.md](eval/README.md), with every finding in
+[RESULTS.md](eval/results/2026-11-30/RESULTS.md)).
 
 | | Judge at the time | Today's judge |
 |---|---|---|
