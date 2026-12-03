@@ -1,0 +1,39 @@
+---
+config:
+  theme: neutral
+  fontFamily: Arial, Helvetica, sans-serif
+  themeVariables:
+    fontFamily: Arial, Helvetica, sans-serif
+    fontSize: 16px
+  themeCSS: ".nodeLabel, .cluster-label .nodeLabel { white-space: nowrap !important; } .cluster-label .nodeLabel { font-weight: bold; }"
+  flowchart:
+    nodeSpacing: 22
+    rankSpacing: 44
+---
+flowchart LR
+  agent["<b>Coding agent</b><br/>Claude Code or Cursor,<br/>on the developer's<br/>machine"]
+  subgraph hooks["Hooks"]
+    direction TB
+    start["<b>1. Session starts</b><br/>snapshot the 'before'<br/>as a commit under<br/>refs/bulletproof/"]
+    edit["<b>2. Agent edits a file</b><br/>with an edit tool or Bash,<br/>and only these files<br/>go into the 'after'"]
+    stop["<b>3. Agent says done</b><br/>the stop hook<br/>runs the check"]
+    start --> edit --> stop
+  end
+  subgraph check["Check"]
+    direction TB
+    c1["Plain code checks<br/>on the added lines"] --> c2["Build 'before' and<br/>'after' copies of the app"]
+    c2 --> c3["Find affected pages<br/>(imports back to routes)"]
+    c3 --> c4["Screenshot each page: phone<br/>and desktop, light and dark,<br/>states, signed in"]
+    c4 --> c5["Row-aligned pixel diff,<br/>one part per changed area"]
+    c5 --> c6["Judge each part<br/>(the developer's agent<br/>CLI, headless)"]
+  end
+  subgraph result["Result"]
+    direction TB
+    block["<b>Block</b><br/>findings go back to the<br/>agent, which fixes them<br/>and stops again<br/>(up to 3 rounds)"]
+    pass["<b>Pass</b><br/>review page with every<br/>before and after, and<br/>the judge's questions"]
+    partial["<b>Partial</b><br/>anything skipped or<br/>not judged is listed as<br/>not checked, never passed"]
+    block ~~~ pass ~~~ partial
+  end
+  agent --> hooks
+  hooks --> check
+  check --> result

@@ -2,7 +2,7 @@
 // Everything shown comes from the session's transcript and Bulletproof's run
 // records; waiting is compressed, and the video says so.
 //
-//   node demo/build-reel.ts --repo <app repo> --session <session id> --transcript <file.jsonl> --out <dir>
+//   node demo/build-reel.ts --repo <app repo> --session <session id> --transcript <file.jsonl> --out <dir> [--title ...] [--kicker ...]
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -21,6 +21,7 @@ const { values } = parseArgs({
     transcript: { type: 'string' },
     out: { type: 'string', default: 'demo/out' },
     title: { type: 'string', default: 'Bulletproof on Stanford Root' },
+    kicker: { type: 'string', default: 'CS146S alpha · Nov 2026' },
   },
 });
 const repo = findRepo(resolve(values.repo!))!;
@@ -62,7 +63,7 @@ for (const line of readFileSync(values.transcript!, 'utf8').split('\n')) {
 function describeTool(name: string, input: any): string {
   const tidy = (s: string) =>
     String(s ?? '')
-      .replace(/"?\/[^\s"]*Stanford Root-bulletproof\//g, '')
+      .replace(new RegExp(`"?${repo.root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/`, 'g'), '')
       .replace(/\/private\/tmp\/\S*\/([^/\s]+)/g, '…/$1')
       .replace(/\/tmp\/\S*\/([^/\s]+)/g, '…/$1');
   if (name === 'Read') return `Read ${tidy(input.file_path)}`;
@@ -163,7 +164,7 @@ async function main() {
   const scene = (html: string, ms: number) => scenes.push({ html, ms });
 
   scene(
-    `<div class="center"><p class="kicker">CS146S alpha · Nov 2026</p><h1>${esc(values.title!)}</h1>
+    `<div class="center"><p class="kicker">${esc(values.kicker!)}</p><h1>${esc(values.title!)}</h1>
      <p class="sub">A coding agent says "done". Bulletproof screenshots every page it touched, before and after,<br>and sends it back until the change is one you'd ship.</p>
      <p class="note">A real Claude Code session, recorded ${new Date(runs[0]?.startedAt ?? Date.now()).toLocaleDateString('en-US', { dateStyle: 'medium' })}. Waiting is sped up.</p></div>`,
     6000,

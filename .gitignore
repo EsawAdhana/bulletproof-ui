@@ -3,3 +3,4 @@ node_modules
 demo/out
 eval/data
 eval/results
+coverage/
