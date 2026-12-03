@@ -13,7 +13,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run test"
+    "check": "npm run typecheck && npm run test",
+    "coverage": "vitest run --coverage"
   },
   "dependencies": {
     "oxc-parser": "0.157.0",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "5.1.0",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   },
