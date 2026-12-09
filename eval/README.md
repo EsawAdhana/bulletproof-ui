@@ -50,3 +50,28 @@ only the glitch rule.
 
 A finding is real when a picky developer would send the change back for it.
 False is a misread, something not in the screenshot, or not a problem.
+
+## Planted bugs
+
+The replay above measures the judge on real runs, but every finding needs a label
+afterwards, and many are judgment calls. `eval/planted.ts` measures the whole check
+on cases whose right answer is known before it runs. `eval/planted-cases.ts` holds
+15 bug cases and 15 clean cases on `fixtures/next-app`, with a course page added
+(a photo, a row of stats, a table). A bug case does what its request asks and plants
+one problem a user would notice (text off the edge on a phone, white on white in dark
+mode, a deleted section, leftover debug text, a broken image, and so on). A clean case
+does what was asked in the app's own components and colors.
+
+1. `node eval/planted.ts run` runs one real check per case, with the judge from your
+   `claude` login, and writes `results/planted-<date>/<id>.json`. Finished cases are
+   skipped, so it can be stopped and started again. Screenshots and review pages go to
+   `data/planted/`. On 2026-12-09, 30 cases took about 10 minutes and $0.94 to $1.19 of judge per run, and two runs gave the same result.
+2. Read each case that was sent back and write `results/planted-<date>/verdicts.json`:
+   `{"<id>": {"named": true, "note": "..."}}`, where `named` says whether a problem it
+   sent back is the planted bug (for a clean case: whether the problem is really in
+   the change).
+3. `node eval/planted.ts score` writes `results/planted-<date>/RESULTS.md`: how many
+   planted bugs were caught and how many clean changes were sent back, with every
+   problem the check gave.
+
+`test/planted-cases.test.ts` checks that every case still applies to the fixture app.
