@@ -1,0 +1,14 @@
+{
+  "id": "clean-rename-heading",
+  "kind": "clean",
+  "request": "On the course page, rename the 'Schedule' heading to 'When it meets'.",
+  "status": "pass",
+  "ms": 15936,
+  "costUsd": 0.025761100000000002,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-rename-heading"
+}

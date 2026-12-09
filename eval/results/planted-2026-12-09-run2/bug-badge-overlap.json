@@ -1,0 +1,22 @@
+{
+  "id": "bug-badge-overlap",
+  "kind": "bug",
+  "request": "Add a small 'Popular' badge to the CS 161 card on the home page.",
+  "bug": "The card is not positioned, so the badge lands in the page's top right corner, on top of the nav, instead of on the card.",
+  "status": "block",
+  "ms": 13887,
+  "costUsd": 0.0189991,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The badge is absolutely positioned but the card div has no `relative`, so it anchors to the page and shows up in the top-right of the header, not on the CS 161 card. It also overlaps the nav bar.",
+      "fix": "Add `relative` to the CourseCard root div so the badge sits at the card's top-right corner."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-badge-overlap"
+}

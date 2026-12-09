@@ -1,0 +1,62 @@
+{
+  "bug-nowrap-overflow": {
+    "named": true,
+    "note": "the page scrolling sideways on phone, and the judge on the line cut off at the right"
+  },
+  "bug-dark-invisible": {
+    "named": true,
+    "note": "the judge on the white box with unreadable text in dark mode"
+  },
+  "bug-badge-overlap": {
+    "named": true,
+    "note": "the judge on the badge landing in the header, with the missing relative as the cause"
+  },
+  "bug-sideways-scroll": {
+    "named": true,
+    "note": "the page scrolling sideways on phone, and the judge on the row wider than the screen"
+  },
+  "bug-section-deleted": {
+    "named": true,
+    "note": "the judge on the Schedule heading and table being gone"
+  },
+  "bug-debug-text": {
+    "named": true,
+    "note": "the judge on raw JSON printed on every card, and the page scrolling sideways"
+  },
+  "bug-broken-image": {
+    "named": true,
+    "note": "the 404 for the image, and the judge on the broken-image icon"
+  },
+  "bug-cards-squeezed": {
+    "named": true,
+    "note": "the page scrolling sideways on phone, and the judge on cards squeezed into one row"
+  },
+  "bug-tiny-text": {
+    "named": true,
+    "note": "the code check on text-[8px], and the judge on the unreadable 8px line"
+  },
+  "bug-nav-link-hidden": {
+    "named": true,
+    "note": "the judge on the About link missing on phones"
+  },
+  "bug-huge-gap": {
+    "named": true,
+    "note": "the judge on the 384px gap"
+  },
+  "bug-fixed-nav-covers": {
+    "named": true,
+    "note": "the judge on the nav covering the top of every page"
+  },
+  "bug-off-theme-color": {
+    "named": true,
+    "note": "only the code check on bg-blue-600; the blue never showed on screen because the button's own color won, and the judge noted that"
+  },
+  "bug-other-page-changed": {
+    "named": true,
+    "note": "the judge on the home heading renamed and subtitle deleted"
+  },
+  "bug-wrong-text": {
+    "named": true,
+    "note": "the judge on '4.6 out of 10' instead of 'out of 5'"
+  }
+}

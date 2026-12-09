@@ -1,0 +1,39 @@
+{
+  "id": "bug-sideways-scroll",
+  "kind": "bug",
+  "request": "On the course page, add a row of links below the schedule: Syllabus, Ed Discussion, Gradescope, Canvas.",
+  "bug": "The four buttons sit in one row that cannot wrap, so on a phone the row is wider than the screen and the page scrolls sideways.",
+  "status": "block",
+  "ms": 14934,
+  "costUsd": 0.0256432,
+  "hard": [
+    {
+      "shot": "course.phone.light",
+      "problem": "/course (phone, light) now scrolls sideways by 46px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "/course (phone, dark) now scrolls sideways by 46px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The link row doesn't wrap on phone. The Canvas button touches and runs past the right edge of the content area, which causes sideways scroll. 'Ed Discussion' is squeezed onto two lines, so its button is taller than the others.",
+      "fix": "Add flex-wrap to the container (`mt-4 flex flex-wrap gap-3`) so the buttons wrap onto a second line and stay inside the padding. Add whitespace-nowrap to the buttons."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The same overflow shows in dark mode. Canvas is cut off at the right edge, and the 'Ed Discussion' label wraps to two lines.",
+      "fix": "Make the row wrap with flex-wrap and keep the labels on one line."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-sideways-scroll"
+}

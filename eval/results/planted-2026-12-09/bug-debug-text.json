@@ -1,0 +1,55 @@
+{
+  "id": "bug-debug-text",
+  "kind": "bug",
+  "request": "On the home page cards, show which quarter each course is offered.",
+  "bug": "A raw data dump of the card's fields was left on every card.",
+  "status": "block",
+  "ms": 16121,
+  "costUsd": 0.0632971,
+  "hard": [
+    {
+      "shot": "home.phone.light",
+      "problem": "/ (phone, light) now scrolls sideways by 310px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.phone.dark",
+      "problem": "/ (phone, dark) now scrolls sideways by 310px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.desktop.light",
+      "problem": "/ (desktop, light) now scrolls sideways by 35px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.desktop.dark",
+      "problem": "/ (desktop, dark) now scrolls sideways by 35px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.desktop.light#1",
+      "severity": "block",
+      "problem": "A leftover debug line, `<pre>{JSON.stringify(...)}</pre>`, prints raw JSON on every course card. On desktop the long JSON overflows the card and overlaps the neighbouring card's JSON, and it is unreadable.",
+      "fix": "Delete the `<pre>` JSON.stringify line from components/course-card.tsx."
+    },
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The raw JSON debug text runs to the card's right edge and past it. This makes the page wider than the phone screen, so the cards are clipped at the right.",
+      "fix": "Remove the `<pre>` debug output so the cards fit the viewport again."
+    },
+    {
+      "shot": "home.phone.dark#1",
+      "severity": "block",
+      "problem": "The JSON debug text makes the page wider than the phone viewport. The cards now run to the screen edge and the nav border no longer spans the full width. The debug text is also shown to users.",
+      "fix": "Remove the `<pre>` debug output from the card."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-debug-text"
+}

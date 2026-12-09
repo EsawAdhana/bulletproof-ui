@@ -1,0 +1,39 @@
+{
+  "id": "bug-sideways-scroll",
+  "kind": "bug",
+  "request": "On the course page, add a row of links below the schedule: Syllabus, Ed Discussion, Gradescope, Canvas.",
+  "bug": "The four buttons sit in one row that cannot wrap, so on a phone the row is wider than the screen and the page scrolls sideways.",
+  "status": "block",
+  "ms": 19457,
+  "costUsd": 0.0362371,
+  "hard": [
+    {
+      "shot": "course.phone.light",
+      "problem": "/course (phone, light) now scrolls sideways by 46px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "/course (phone, dark) now scrolls sideways by 46px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The four buttons stay on one line on a phone, so the row is wider than the content area. Canvas runs to the screen edge and past the page padding, which causes sideways scrolling. Ed Discussion also wraps to two lines, so it is taller than the other buttons.",
+      "fix": "Add flex-wrap to the container (`flex flex-wrap gap-3`) so the buttons wrap onto a second line on narrow screens. Add whitespace-nowrap to the buttons so the labels stay on one line."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The row overflows the page width in dark mode too. The page is now wider than the viewport, and Canvas sits against the right edge, outside the padding. The white strip on the right in BEFORE is gone, so the layout width has changed.",
+      "fix": "Let the link row wrap with flex-wrap so it stays inside the content width. Keep the label on one line with whitespace-nowrap."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-sideways-scroll"
+}

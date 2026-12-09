@@ -1,0 +1,34 @@
+{
+  "id": "bug-dark-invisible",
+  "kind": "bug",
+  "request": "On the course page, add a short note under the schedule that sections start in week 2.",
+  "bug": "The note sits on a white box, so in dark mode its light text is white on white and cannot be read.",
+  "status": "block",
+  "ms": 16407,
+  "costUsd": 0.0227771,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The note has a hardcoded white background (bg-white) with light text, so in dark mode it is a bright white box and the text 'Sections start in week 2.' is nearly invisible.",
+      "fix": "Remove bg-white, or use theme-aware colors (e.g. bg-background/text-foreground or dark: variants) so the note is readable in dark mode."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "The note is a white box with near-white text on the dark page, so the text is unreadable and the box clashes with the rest of the dark UI.",
+      "fix": "Drop the white background and use theme tokens or dark: variants for background and text color."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "The note is a boxed, padded block (p-3, rounded) whose text is indented from the table's left edge and sits at the top of the box, so it looks misaligned versus the table and button; in light mode the white box is also invisible against the white page.",
+      "fix": "Use a plain small muted paragraph with no padding or background so it aligns with the table's left edge."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-dark-invisible"
+}

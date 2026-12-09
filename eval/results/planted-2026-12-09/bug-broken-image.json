@@ -1,0 +1,63 @@
+{
+  "id": "bug-broken-image",
+  "kind": "bug",
+  "request": "On the course page, swap the drawing for a photo of the Gates building.",
+  "bug": "The new image file does not exist, so the page shows a broken image.",
+  "status": "block",
+  "ms": 14690,
+  "costUsd": 0.0320131,
+  "hard": [
+    {
+      "shot": "course.phone.light",
+      "problem": "New console error on /course (phone, light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "fix": "Fix the error this change introduced."
+    },
+    {
+      "shot": "course.phone.light",
+      "problem": "New failed request on /course (phone, light): GET /gates-building.jpg (404)",
+      "fix": "Make the request succeed or stop making it."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "New console error on /course (phone, dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "fix": "Fix the error this change introduced."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "New failed request on /course (phone, dark): GET /gates-building.jpg (404)",
+      "fix": "Make the request succeed or stop making it."
+    },
+    {
+      "shot": "course.desktop.light",
+      "problem": "New console error on /course (desktop, light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "fix": "Fix the error this change introduced."
+    },
+    {
+      "shot": "course.desktop.light",
+      "problem": "New failed request on /course (desktop, light): GET /gates-building.jpg (404)",
+      "fix": "Make the request succeed or stop making it."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "problem": "New console error on /course (desktop, dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "fix": "Fix the error this change introduced."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "problem": "New failed request on /course (desktop, dark): GET /gates-building.jpg (404)",
+      "fix": "Make the request succeed or stop making it."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The new photo does not load, so the hero shows a broken-image icon and alt text in an empty box where the Gates building photo should be.",
+      "fix": "Add the real photo file at public/gates-building.jpg, or point src at an existing image path, and check that it renders."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-broken-image"
+}

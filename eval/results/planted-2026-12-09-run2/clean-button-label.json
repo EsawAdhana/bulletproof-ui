@@ -1,0 +1,14 @@
+{
+  "id": "clean-button-label",
+  "kind": "clean",
+  "request": "On the home page cards, rename the 'Add to plan' button to 'Save to plan'.",
+  "status": "pass",
+  "ms": 13128,
+  "costUsd": 0.026756799999999997,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/clean-button-label"
+}

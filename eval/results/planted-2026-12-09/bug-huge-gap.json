@@ -1,0 +1,22 @@
+{
+  "id": "bug-huge-gap",
+  "kind": "bug",
+  "request": "On the course page, add a little more space above the Schedule heading.",
+  "bug": "The space went from 32px to 384px, leaving a huge empty gap.",
+  "status": "block",
+  "ms": 14676,
+  "costUsd": 0.0389371,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "The Schedule heading's top margin went from mt-8 (32px) to mt-96 (384px), which leaves a huge blank gap of about 320px instead of 'a little more space'. This happens on phone and desktop, in light and dark mode.",
+      "fix": "Use a modest margin such as mt-10 or mt-12 on the Schedule h2 instead of mt-96."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-huge-gap"
+}

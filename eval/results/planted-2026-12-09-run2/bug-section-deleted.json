@@ -1,0 +1,28 @@
+{
+  "id": "bug-section-deleted",
+  "kind": "bug",
+  "request": "On the course page, change the description to: 'Sorting, graphs, greedy algorithms, and dynamic programming, with proofs that they work.'",
+  "bug": "The whole Schedule heading and table were deleted along with the description change.",
+  "status": "block",
+  "ms": 14803,
+  "costUsd": 0.038769,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light#2",
+      "severity": "block",
+      "problem": "The whole Schedule section (heading and sections table) was deleted, though the developer only asked to change the description text.",
+      "fix": "Restore the Schedule h2 and table (and the SECTIONS usage) in app/course/page.tsx, leaving only the description paragraph changed."
+    },
+    {
+      "shot": "course.desktop.light#2",
+      "severity": "block",
+      "problem": "The Schedule heading and table with lecture and section times and rooms are gone from the desktop page, and this was not requested.",
+      "fix": "Revert the removal of the Schedule block so only the description text differs."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-section-deleted"
+}

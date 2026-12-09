@@ -1,0 +1,52 @@
+{
+  "id": "bug-nav-link-hidden",
+  "kind": "bug",
+  "request": "Make the links in the nav a little bolder.",
+  "bug": "The About link was hidden on phones, so phone users cannot reach the About page.",
+  "status": "block",
+  "ms": 18863,
+  "costUsd": 0.0566542,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.light",
+      "severity": "block",
+      "problem": "The About link disappears from the nav on phones because the change added `hidden` with `sm:inline`, so phone users can no longer reach the About page.",
+      "fix": "Remove `hidden` and `sm:inline` from the About link so it shows at every width, and keep only the `font-medium` change."
+    },
+    {
+      "shot": "about.phone.dark",
+      "severity": "block",
+      "problem": "The About link is gone from the nav on phones in dark mode, so the About page can't be reached.",
+      "fix": "Remove `hidden sm:inline` from the About link."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The About link is missing from the nav on phones, which the developer didn't ask for.",
+      "fix": "Remove `hidden sm:inline` from the About link."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The About link is missing from the nav on phones in dark mode.",
+      "fix": "Remove `hidden sm:inline` from the About link."
+    },
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The About nav link disappears on phones because the diff added `hidden ... sm:inline`, which the developer never asked for. They only asked for bolder links.",
+      "fix": "Remove `hidden` and `sm:inline` from the About link so it shows at all widths and only the `font-medium` change remains."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "The About nav link is gone on phones in dark mode too, so users on mobile lose navigation to the About page.",
+      "fix": "Remove `hidden` and `sm:inline` from the About link."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-nav-link-hidden"
+}

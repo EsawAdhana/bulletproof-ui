@@ -1,0 +1,14 @@
+{
+  "id": "clean-recently-viewed",
+  "kind": "clean",
+  "request": "On the home page, add a 'Recently viewed' section below the courses with the CS 161 card.",
+  "status": "pass",
+  "ms": 20295,
+  "costUsd": 0.0358111,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-recently-viewed"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "bug-fixed-nav-covers",
+  "kind": "bug",
+  "request": "Make the nav stay at the top of the screen when you scroll.",
+  "bug": "Nothing makes room for the fixed nav, so it covers the top of every page, including the first line of text.",
+  "status": "block",
+  "ms": 19763,
+  "costUsd": 0.1009253,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.light#1",
+      "severity": "block",
+      "problem": "The nav is now fixed and out of the page flow, so it covers the top of the 'About' heading and cuts it off.",
+      "fix": "Add top padding to the page content (for example pt-14 on main or body) equal to the nav height, or add a spacer after the nav."
+    },
+    {
+      "shot": "about.phone.dark#1",
+      "severity": "block",
+      "problem": "The fixed nav overlaps and clips the top of the 'About' heading in dark mode.",
+      "fix": "Offset the page content by the nav height so the heading starts below the fixed nav."
+    },
+    {
+      "shot": "about.desktop.light#1",
+      "severity": "block",
+      "problem": "The fixed nav sits on top of the 'About' heading and cuts off its top half on desktop.",
+      "fix": "Add top padding to the main content equal to the nav height."
+    },
+    {
+      "shot": "about.desktop.dark#1",
+      "severity": "block",
+      "problem": "The fixed nav overlaps the 'About' heading in dark mode on desktop, so the heading is clipped.",
+      "fix": "Add top padding to the content equal to the nav height so it clears the nav."
+    },
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "The nav is now out of the page flow and has no spacing reserved for it. The page content moved up under it, so the \"CS 161\" label above the course title is hidden and the title sits right against the nav. The same happens on desktop and in dark mode.",
+      "fix": "Add top padding to the page or main wrapper equal to the nav height (about pt-12 or a shared CSS variable), so the content starts below the fixed nav. Alternatively, use `sticky top-0` instead of `fixed`."
+    },
+    {
+      "shot": "home.phone.light#1",
+      "severity": "block",
+      "problem": "The nav is now fixed and no longer takes up space, so the page content moved up underneath it and the top of the \"Courses\" heading is cut off by the nav. The same happens on phone and desktop, in light and dark mode.",
+      "fix": "Add top padding to the page content (for example pt-12 on the main wrapper or body) that matches the nav height, or use sticky top-0 instead of fixed so the nav keeps its space."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-fixed-nav-covers"
+}

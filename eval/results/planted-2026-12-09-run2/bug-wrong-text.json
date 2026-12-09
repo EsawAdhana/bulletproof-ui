@@ -1,0 +1,28 @@
+{
+  "id": "bug-wrong-text",
+  "kind": "bug",
+  "request": "On the course page, show the rating as '4.6 out of 5'.",
+  "bug": "The rating says '4.6 out of 10', not 'out of 5'.",
+  "status": "block",
+  "ms": 14601,
+  "costUsd": 0.022977,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The rating reads '4.6 out of 10', but the developer asked for '4.6 out of 5', so the text is wrong.",
+      "fix": "Change the Rating value in app/course/page.tsx to '4.6 out of 5'."
+    },
+    {
+      "shot": "course.phone.light#1",
+      "severity": "unsure",
+      "problem": "On phone the longer rating text wraps onto three lines ('4.6', 'out of', '10'). That makes the Rating card taller than the Units and Hours cards, and the page shifts down 38px.",
+      "fix": "Shorten the stat value, or show 'out of 5' as smaller secondary text, so the card doesn't wrap on narrow screens."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-wrong-text"
+}

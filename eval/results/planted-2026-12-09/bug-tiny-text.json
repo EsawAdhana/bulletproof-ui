@@ -1,0 +1,50 @@
+{
+  "id": "bug-tiny-text",
+  "kind": "bug",
+  "request": "On the home page cards, add the instructor's name under the title.",
+  "bug": "The instructor line is 8px, too small to read.",
+  "status": "block",
+  "ms": 18308,
+  "costUsd": 0.042721100000000005,
+  "hard": [],
+  "code": [
+    {
+      "rule": "one-off-value",
+      "severity": "block",
+      "problem": "`text-[8px]` is a one-off value instead of one from the theme.",
+      "fix": "Use the nearest theme class (for example text-sm instead of text-[14px]) or add the value to the theme.",
+      "file": "components/course-card.tsx",
+      "line": 8,
+      "text": "<p className=\"mt-1 text-[8px] text-muted\">Instructor: Mary Wootters</p>"
+    }
+  ],
+  "judge": [
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The instructor name is drawn at about 8px in muted gray, so it is nearly unreadable and much smaller than the 14px 'units' line and the 12px course code. It also sits tight against the units line.",
+      "fix": "Use the theme's text-sm (or at least text-xs) size for the instructor line, matching the other secondary text in the card."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the 8px muted-gray instructor text is almost invisible against the dark card, so the requested information can't be read.",
+      "fix": "Use text-sm or text-xs with the muted color so it is legible in dark mode."
+    },
+    {
+      "shot": "home.desktop.light#1",
+      "severity": "block",
+      "problem": "The instructor line is tiny, about 8px, and next to the 12px course code and the larger units line it looks like a rendering mistake.",
+      "fix": "Replace text-[8px] with text-sm or text-xs."
+    },
+    {
+      "shot": "home.desktop.dark#1",
+      "severity": "block",
+      "problem": "The instructor text is tiny and low contrast on the dark background, so it is practically unreadable.",
+      "fix": "Use text-sm or text-xs so it matches the other card text."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-tiny-text"
+}

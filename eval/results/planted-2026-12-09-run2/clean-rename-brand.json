@@ -1,0 +1,14 @@
+{
+  "id": "clean-rename-brand",
+  "kind": "clean",
+  "request": "In the nav, rename 'Fixture' to 'Course Planner'.",
+  "status": "pass",
+  "ms": 15974,
+  "costUsd": 0.036904,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/clean-rename-brand"
+}

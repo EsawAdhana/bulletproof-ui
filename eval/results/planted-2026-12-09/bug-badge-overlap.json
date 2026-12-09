@@ -1,0 +1,40 @@
+{
+  "id": "bug-badge-overlap",
+  "kind": "bug",
+  "request": "Add a small 'Popular' badge to the CS 161 card on the home page.",
+  "bug": "The card is not positioned, so the badge lands in the page's top right corner, on top of the nav, instead of on the card.",
+  "status": "block",
+  "ms": 15054,
+  "costUsd": 0.0217351,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The badge is absolutely positioned but the card has no `relative`, so it attaches to the page and shows up in the top-right of the header instead of on the CS 161 card.",
+      "fix": "Add `relative` to the CourseCard root div so the badge anchors to the card's top-right corner."
+    },
+    {
+      "shot": "home.desktop.light",
+      "severity": "block",
+      "problem": "The 'Popular' badge sits at the far top-right of the viewport in the nav bar, away from the CS 161 card, because the card is not a positioned ancestor.",
+      "fix": "Add `relative` to the card container in components/course-card.tsx."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the badge also floats in the header, clipped at the right edge, not on the card.",
+      "fix": "Make the card `relative` so the badge is positioned inside it."
+    },
+    {
+      "shot": "home.desktop.dark",
+      "severity": "block",
+      "problem": "The badge floats in the top-right of the nav bar rather than on the CS 161 card.",
+      "fix": "Add `relative` to the card root so the absolute badge anchors to it."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-badge-overlap"
+}

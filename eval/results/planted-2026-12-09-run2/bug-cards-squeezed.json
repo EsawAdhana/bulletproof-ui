@@ -1,0 +1,51 @@
+{
+  "id": "bug-cards-squeezed",
+  "kind": "bug",
+  "request": "On the home page, give the course cards a bit more room between them.",
+  "bug": "The grid became a single row that cannot wrap, so on a phone three cards are squeezed side by side and their text breaks word by word.",
+  "status": "block",
+  "ms": 19184,
+  "costUsd": 0.0399892,
+  "hard": [
+    {
+      "shot": "home.phone.light",
+      "problem": "/ (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.phone.dark",
+      "problem": "/ (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The grid became a single-row flex without wrapping, so on phone the three cards sit side by side and get squeezed. Titles break into 3-4 lines, 'Add to plan' wraps onto two lines, and the third card is cut off at the right edge. Before, the cards were stacked at full width.",
+      "fix": "Restore the grid (e.g. `grid gap-8 sm:grid-cols-2`) or use `flex flex-wrap`, so the cards stack on phones and only the gap changes."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "The cards are squeezed into one row. Text wraps badly, the button label wraps, and the third card runs off the right edge of the screen.",
+      "fix": "Keep the original grid and only widen the gap (e.g. `grid gap-8 sm:grid-cols-2`)."
+    },
+    {
+      "shot": "home.desktop.light",
+      "severity": "block",
+      "problem": "The two-column layout changed to a three-card single row with uneven widths. Card titles now wrap, and the third card's text 'Design and Analysis of' touches the card's right edge. The layout changed far more than the spacing request.",
+      "fix": "Go back to `grid sm:grid-cols-2` and increase only the gap value."
+    },
+    {
+      "shot": "home.desktop.dark",
+      "severity": "block",
+      "problem": "The cards are now an uneven single row with different widths. Titles wrap to two lines, and the third card's content is flush against its right border. The 2-column layout the developer had was lost.",
+      "fix": "Restore `grid sm:grid-cols-2` and change only the gap (e.g. `gap-6` or `gap-8`)."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-cards-squeezed"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "clean-about-list",
+  "kind": "clean",
+  "request": "On the About page, add a short list of three things the app does.",
+  "status": "pass",
+  "ms": 14955,
+  "costUsd": 0.028627100000000003,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-about-list"
+}
