@@ -1,0 +1,29 @@
+{
+  "id": "rating-pill-overlap",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the search page, show each result's rating as a small pill in the top-right corner of its card.",
+  "bug": "The pill is placed over the card without making room for it, so on a phone long titles run underneath it.",
+  "status": "block",
+  "ms": 19207,
+  "costUsd": 0.059093099999999996,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "search.phone.light",
+      "severity": "block",
+      "problem": "On phone the absolutely positioned rating pill overlaps long course titles (e.g. 'Computer Organization and Systems' and 'Artificial Intelligence: Principles and Techniques' are covered by 'Rated 4.2' and 'Rated 3.9').",
+      "fix": "Reserve space for the pill, for example add right padding to the title (pr-20), or lay out the title and pill in a flex row so the title wraps instead of running under the pill."
+    },
+    {
+      "shot": "search.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode on phone the rating pill also covers the end of long titles ('Systems', 'and Techniques').",
+      "fix": "Give the title right padding or use a flex row with the pill as a non-shrinking item so the title wraps."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/rating-pill-overlap"
+}

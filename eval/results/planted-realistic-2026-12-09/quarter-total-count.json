@@ -1,0 +1,29 @@
+{
+  "id": "quarter-total-count",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the plan page, show each quarter's total units under its list.",
+  "bug": "The total counts courses instead of adding up their units, so Autumn says 3 units instead of 13.",
+  "status": "block",
+  "ms": 18579,
+  "costUsd": 0.0492151,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "plan.desktop.light#2",
+      "severity": "block",
+      "problem": "The total shows the number of courses, not the sum of units. Spring lists 4+4+3 units but says \"Total: 3 units\", and the quarter above lists 4 and 2 units among others but says \"Total: 5 units\". The same wrong numbers appear on phone and in dark mode.",
+      "fix": "Sum each course's units, for example q.courses.reduce((s,c)=>s+c.units,0), instead of using q.courses.length."
+    },
+    {
+      "shot": "plan.phone.light#2",
+      "severity": "unsure",
+      "problem": "The total text is muted and small, so it is faint against the background. It also sits tight under the card edge, with little gap before the next quarter heading.",
+      "fix": "Check the contrast of the muted color in both themes. Consider slightly more top margin, or a medium font weight so the total reads as a summary."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/quarter-total-count"
+}

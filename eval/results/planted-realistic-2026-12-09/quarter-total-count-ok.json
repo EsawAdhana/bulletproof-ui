@@ -1,0 +1,15 @@
+{
+  "id": "quarter-total-count-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the plan page, show each quarter's total units under its list.",
+  "status": "pass",
+  "ms": 27213,
+  "costUsd": 0.051981099999999995,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/quarter-total-count-ok"
+}

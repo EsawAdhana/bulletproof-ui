@@ -1,0 +1,15 @@
+{
+  "id": "empty-literal-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the plan page, when a quarter has no courses, say 'Nothing planned for <quarter> yet.' instead of showing an empty box.",
+  "status": "pass",
+  "ms": 16162,
+  "costUsd": 0.0263551,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/empty-literal-ok"
+}

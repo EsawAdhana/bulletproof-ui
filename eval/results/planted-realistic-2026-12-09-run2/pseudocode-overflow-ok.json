@@ -1,0 +1,22 @@
+{
+  "id": "pseudocode-overflow-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Under the description on the course page, add the merge sort pseudocode from lecture 2 in a code block.",
+  "status": "block",
+  "ms": 21352,
+  "costUsd": 0.0318771,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The pseudocode is squashed into one long line, with no line breaks or indentation. It wraps at arbitrary points (for example, mid-expression after 'return Merge(MergeSort(A[1..n/2]),'), so it doesn't read as a code block and the algorithm's structure is lost. The same happens on phone dark and on desktop in both modes.",
+      "fix": "Write the pseudocode as separate indented lines (if/return, split, recursive calls, merge) inside the <pre>, preferably in a <code> element. Use a template literal or real newlines, not a single string."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/pseudocode-overflow-ok"
+}

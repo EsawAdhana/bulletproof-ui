@@ -1,0 +1,15 @@
+{
+  "id": "section-heading-dropped-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the course page, move the reviews above the sections table.",
+  "status": "pass",
+  "ms": 18775,
+  "costUsd": 0.0427231,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/section-heading-dropped-ok"
+}

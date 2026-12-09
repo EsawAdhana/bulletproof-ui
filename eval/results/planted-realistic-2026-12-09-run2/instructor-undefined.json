@@ -1,0 +1,47 @@
+{
+  "id": "instructor-undefined",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, show who teaches each section under the section's name in the table.",
+  "bug": "Section 2 has no instructor yet, so it reads 'Taught by undefined'.",
+  "status": "block",
+  "ms": 17736,
+  "costUsd": 0.036177100000000004,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "Section 2 shows \"Taught by undefined\" because its instructor field is missing, and the text is clipped at the row's bottom edge on phone.",
+      "fix": "Render the instructor line only when s.instructor exists, or show a fallback such as \"TBA\"."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "Section 2 shows \"Taught by undefined\", and the text overlaps and is clipped by the row border.",
+      "fix": "Render the instructor line only when s.instructor exists, or show a fallback such as \"TBA\"."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "Section 2 shows \"Taught by undefined\", wrapped and clipped at the row bottom.",
+      "fix": "Guard the instructor line against a missing value or use a fallback."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "Section 2 shows \"Taught by undefined\", clipped at the row bottom.",
+      "fix": "Guard the instructor line against a missing value or use a fallback."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "The new instructor line makes the Days, Time and Room columns narrower, so the times and room names now wrap onto two lines (\"Mon, / Wed\", \"10:30- / 11:50\", \"Hewlett / 200\") and the table is harder to read.",
+      "fix": "Add whitespace-nowrap to those cells, or let the table scroll sideways, or shorten the label to the instructor name alone."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/instructor-undefined"
+}

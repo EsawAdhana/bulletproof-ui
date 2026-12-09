@@ -1,0 +1,15 @@
+{
+  "id": "units-faded-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Make the units line on the home page course cards less prominent.",
+  "status": "pass",
+  "ms": 23617,
+  "costUsd": 0.0410451,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/units-faded-ok"
+}

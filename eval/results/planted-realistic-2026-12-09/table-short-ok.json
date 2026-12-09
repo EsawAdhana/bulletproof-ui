@@ -1,0 +1,15 @@
+{
+  "id": "table-short-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Make the sections table on the course page a bit more compact.",
+  "status": "pass",
+  "ms": 20190,
+  "costUsd": 0.0318671,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/table-short-ok"
+}

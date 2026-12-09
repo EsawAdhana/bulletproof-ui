@@ -1,0 +1,41 @@
+{
+  "id": "units-faded",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Make the units line on the home page course cards less prominent.",
+  "bug": "The units line was faded to 30% of the muted gray, which is too faint to read on white.",
+  "status": "block",
+  "ms": 29273,
+  "costUsd": 0.0370951,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The units text is now at 30% opacity and is almost unreadable against the white card, so it is hidden rather than made less prominent.",
+      "fix": "Use a milder change, such as text-xs with the normal text-muted color or text-muted/70, so the text stays readable at WCAG AA contrast."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the units text at 30% opacity nearly disappears into the dark card background, and contrast is far too low.",
+      "fix": "Use a less aggressive de-emphasis, such as a smaller size or a higher opacity like text-muted/70, and check contrast in dark mode."
+    },
+    {
+      "shot": "home.desktop.light",
+      "severity": "unsure",
+      "problem": "The units text is washed out to the point of being illegible on desktop, even though units are useful information for choosing a course.",
+      "fix": "Raise the opacity or reduce the font size instead, so the line is secondary but still readable."
+    },
+    {
+      "shot": "home.desktop.dark",
+      "severity": "unsure",
+      "problem": "The units text is nearly invisible on the dark card on desktop.",
+      "fix": "Use a higher-contrast muted color for the units line in dark mode."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/units-faded"
+}

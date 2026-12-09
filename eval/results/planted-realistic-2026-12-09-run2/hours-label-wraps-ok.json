@@ -1,0 +1,15 @@
+{
+  "id": "hours-label-wraps-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the course page, add an 'Hours per week' tile to the row of stats. CS 161 is about 12 hours a week.",
+  "status": "pass",
+  "ms": 36451,
+  "costUsd": 0.0330011,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/hours-label-wraps-ok"
+}

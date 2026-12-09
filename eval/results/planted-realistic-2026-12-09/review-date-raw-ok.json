@@ -1,0 +1,15 @@
+{
+  "id": "review-date-raw-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the course page, show when each review was written.",
+  "status": "pass",
+  "ms": 18843,
+  "costUsd": 0.0323731,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/review-date-raw-ok"
+}

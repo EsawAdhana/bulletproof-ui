@@ -1,0 +1,41 @@
+{
+  "id": "tabs-shrunk",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "The review text on the course page is hard to read. Make it easier to read.",
+  "bug": "The Overview/Sections/Reviews tabs also got smaller text and tighter spacing, which nobody asked for.",
+  "status": "block",
+  "ms": 24158,
+  "costUsd": 0.0473971,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "The tab bar was also shrunk (text-sm to text-xs, gap-6 to gap-3), so the Overview/Sections/Reviews tabs are now smaller and cramped together. The developer only asked for the review text to be easier to read, and the tabs are now harder to read and tap.",
+      "fix": "Revert the change to components/tabs.tsx so the tabs keep text-sm and gap-6."
+    },
+    {
+      "shot": "course.phone.dark#1",
+      "severity": "block",
+      "problem": "The tabs are smaller and tightly packed in dark mode too. This change wasn't requested and makes the tab labels harder to read and tap.",
+      "fix": "Revert components/tabs.tsx to its original text-sm and gap-6."
+    },
+    {
+      "shot": "course.desktop.light#1",
+      "severity": "block",
+      "problem": "The desktop tabs shrank and moved closer together, which wasn't requested.",
+      "fix": "Revert the tabs.tsx class changes."
+    },
+    {
+      "shot": "course.desktop.dark#1",
+      "severity": "block",
+      "problem": "The desktop tabs shrank and moved closer together in dark mode, which wasn't requested.",
+      "fix": "Revert the tabs.tsx class changes."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/tabs-shrunk"
+}

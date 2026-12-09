@@ -1,0 +1,40 @@
+{
+  "id": "waitlist-zero-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "In the sections table on the course page, show a badge on any section that has a waitlist, with how many people are on it.",
+  "status": "block",
+  "ms": 21424,
+  "costUsd": 0.040625100000000004,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The badge widens the Section column, so on phone every other column gets squeezed. Times (1:30-/2:20), days (Mon,/Wed) and rooms now wrap onto two lines in all rows, and the table grows 61px taller. Before, each row fit on one line.",
+      "fix": "Stop the badge from squeezing the other columns. For example, make it compact (just the count, or a smaller badge), or give the other columns whitespace-nowrap and let the table scroll horizontally. Then check that the rows stay on one line at phone width."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "Same as light mode: the other columns wrap onto two lines in every row and the table gets taller.",
+      "fix": "Same fix: keep the badge from taking column width away from Days, Time and Room."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "One row's badge widens the Section column, so Days, Time and Room all shift right by 40-115px compared with before. This leaves a large empty gap after the section names, and the column positions now depend on whether any section has a waitlist.",
+      "fix": "Set fixed column widths, or put the badge where it doesn't change the column width, so the table layout stays the same with or without a badge."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "unsure",
+      "problem": "Same column shift as light mode. The red badge text on a faint dark red background is also low contrast.",
+      "fix": "Fix the column widths. Check that the badge's dark-mode colors have enough contrast."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/waitlist-zero-ok"
+}

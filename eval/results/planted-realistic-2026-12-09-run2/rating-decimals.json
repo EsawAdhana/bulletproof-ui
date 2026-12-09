@@ -1,0 +1,41 @@
+{
+  "id": "rating-decimals",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Next to the Reviews heading on the course page, show the average rating of the reviews.",
+  "bug": "The average shows as 4.333333333333333 instead of 4.3.",
+  "status": "block",
+  "ms": 17706,
+  "costUsd": 0.0293771,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The average shows as an unrounded number, 4.333333333333333, which looks broken next to the Reviews heading.",
+      "fix": "Round the average to one decimal, for example (sum / count).toFixed(1), and handle the case where there are no reviews."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The average shows as an unrounded number, 4.333333333333333, in dark mode too.",
+      "fix": "Round the average to one decimal with toFixed(1)."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The average shows as an unrounded number, 4.333333333333333, on desktop.",
+      "fix": "Round the average to one decimal with toFixed(1)."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "The average shows as an unrounded number, 4.333333333333333, on desktop in dark mode.",
+      "fix": "Round the average to one decimal with toFixed(1)."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/rating-decimals"
+}

@@ -1,0 +1,83 @@
+{
+  "id": "surface-dark-broken",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Make the page background a slightly warmer white.",
+  "bug": "The background was hard-coded on body, so dark mode keeps a near-white page under its light text and every page is unreadable.",
+  "status": "block",
+  "ms": 29566,
+  "costUsd": 0.14312019999999998,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the page background became near-white (#fafaf9) while the text colors stay light, so headings and body text are nearly invisible (e.g. the 'About' heading).",
+      "fix": "Keep the dark surface in dark mode and make the warmer white only for light mode, for example by changing the light-mode --color-surface token instead of hardcoding #fafaf9 on body."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The hardcoded light background wipes out the white text in dark mode: the title, grading line, stat values, table rows and section headings are unreadable.",
+      "fix": "Don't hardcode the body background. Set a warmer value in the light theme token and leave the dark token alone."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "The course card titles and the 'Courses' heading are white text on a near-white background and can't be read. The dark theme is effectively gone.",
+      "fix": "Restore var(--color-surface) on body and put the warmer white in the light-mode value of that variable."
+    },
+    {
+      "shot": "course.desktop.dark#1",
+      "severity": "block",
+      "problem": "A near-white background replaced the dark one, so the headings, stat numbers and table body text are invisible and the dark mode is broken.",
+      "fix": "Revert the hardcoded #fafaf9 and change only the light-mode surface token."
+    },
+    {
+      "shot": "home.desktop.dark#1",
+      "severity": "block",
+      "problem": "Dark mode now shows a near-white page, and the card titles and heading are almost invisible.",
+      "fix": "Use the theme variable again, with a warmer white defined only for light mode."
+    },
+    {
+      "shot": "plan.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the body background became near-white (#fafaf9) while the text colors stay light, so headings, course codes and titles are nearly invisible.",
+      "fix": "Keep the dark-mode background dark by using a warm variant of the theme surface token (e.g. a theme variable with a dark override) instead of a hardcoded light hex."
+    },
+    {
+      "shot": "plan.desktop.dark#1",
+      "severity": "block",
+      "problem": "The hardcoded light background makes the light text on the dark theme unreadable (headings, course codes almost vanish).",
+      "fix": "Use a theme token with a dark-mode value rather than a fixed #fafaf9."
+    },
+    {
+      "shot": "plan.desktop.dark#2",
+      "severity": "block",
+      "problem": "The Summer heading and last rows are washed out on the near-white background in dark mode.",
+      "fix": "Make the warmer background apply only to light mode and keep the dark surface in dark mode."
+    },
+    {
+      "shot": "search.phone.dark",
+      "severity": "block",
+      "problem": "Titles, filter chips and ratings are light text on a near-white background, so they are practically invisible in dark mode.",
+      "fix": "Replace the hardcoded #fafaf9 with a theme variable that has a dark-mode value."
+    },
+    {
+      "shot": "search.desktop.dark#1",
+      "severity": "block",
+      "problem": "Search heading, chip labels and course titles are unreadable light-on-white in dark mode.",
+      "fix": "Restore the dark surface in dark mode and apply the warm white only to the light theme."
+    },
+    {
+      "shot": "search.desktop.dark#2",
+      "severity": "block",
+      "problem": "Course titles and ratings are nearly invisible against the new light background in dark mode.",
+      "fix": "Use a theme-aware warm surface token so dark mode keeps its dark background."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/surface-dark-broken"
+}

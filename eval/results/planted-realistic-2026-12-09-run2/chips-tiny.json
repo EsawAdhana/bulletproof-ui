@@ -1,0 +1,35 @@
+{
+  "id": "chips-tiny",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the search page, add quarter filter chips (Any quarter, Autumn, Winter, Spring) under the GER chips.",
+  "bug": "The new chips are plain text pills about 18px tall, half the height of the GER chips above them, too small to tap on a phone, and not buttons.",
+  "status": "block",
+  "ms": 21594,
+  "costUsd": 0.030447099999999998,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "search.phone.light",
+      "severity": "block",
+      "problem": "The quarter filters are plain spans styled by hand, not the app's Chip component. They are much smaller than the GER chips (tiny text, almost no vertical padding, tight gap), so they look like a different control and the tap targets are far too small on a phone.",
+      "fix": "Render the quarter options with the existing Chip component, the same one the GER chips use, so size, padding, spacing and selected styling match."
+    },
+    {
+      "shot": "search.desktop.light",
+      "severity": "block",
+      "problem": "The quarter chips are visibly smaller than the GER chips above them. They have a different height, font size and gap, and the muted text and border are low contrast.",
+      "fix": "Use the Chip component with the same props as the GER row, and keep the same flex gap."
+    },
+    {
+      "shot": "search.phone.dark",
+      "severity": "unsure",
+      "problem": "The quarter labels are small, muted gray text on a dark background with faint borders, so contrast is weak. The spans also have no button semantics or click handling, so they are not interactive filters.",
+      "fix": "Use Chip, which has proper contrast and interactive styling, and wire it to filter state."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/chips-tiny"
+}

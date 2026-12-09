@@ -1,0 +1,22 @@
+{
+  "id": "pseudocode-overflow-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Under the description on the course page, add the merge sort pseudocode from lecture 2 in a code block.",
+  "status": "block",
+  "ms": 19796,
+  "costUsd": 0.0320531,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The merge sort pseudocode is squashed into one long string, so it reads as a wrapped sentence. It breaks mid-expression, has no line breaks or indentation, and doesn't read as pseudocode. This looks the same in all four screenshots.",
+      "fix": "Write the pseudocode as separate indented lines, using real newlines in a template literal or a <code> block inside <pre>. Keep whitespace-pre-wrap or switch to overflow-x-auto so long lines don't wrap oddly."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/pseudocode-overflow-ok"
+}

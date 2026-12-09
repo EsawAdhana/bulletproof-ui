@@ -1,0 +1,22 @@
+{
+  "id": "instructor-clipped-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Add an Instructor column to the sections table on the course page.",
+  "status": "pass",
+  "ms": 22968,
+  "costUsd": 0.0350031,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "On phone the new column squeezes the table, so Days, Time, Room and Section cells wrap onto two lines (for example '10:30-' over '11:50' and 'Section' over '1'), and the rows are much taller and harder to scan than before.",
+      "fix": "Stop the cells wrapping with whitespace-nowrap and wrap the table in an overflow-x-auto container, or tighten the column padding on small screens."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/instructor-clipped-ok"
+}

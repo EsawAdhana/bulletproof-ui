@@ -1,0 +1,15 @@
+{
+  "id": "grading-dup-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the course page, turn the grading line into a small table.",
+  "status": "pass",
+  "ms": 19917,
+  "costUsd": 0.0317311,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/grading-dup-ok"
+}

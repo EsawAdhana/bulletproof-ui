@@ -1,0 +1,15 @@
+{
+  "id": "surface-dark-broken-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Make the page background a slightly warmer white.",
+  "status": "pass",
+  "ms": 21224,
+  "costUsd": null,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/surface-dark-broken-ok"
+}

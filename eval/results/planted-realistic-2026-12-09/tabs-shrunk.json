@@ -1,0 +1,23 @@
+{
+  "id": "tabs-shrunk",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "The review text on the course page is hard to read. Make it easier to read.",
+  "bug": "The Overview/Sections/Reviews tabs also got smaller text and tighter spacing, which nobody asked for.",
+  "status": "block",
+  "ms": 30021,
+  "costUsd": 0.0446231,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "The tab bar (Overview/Sections/Reviews) was shrunk from text-sm to text-xs and its gap cut from 6 to 3, so the tabs are smaller and cramped together. This was not asked for and makes the tap targets worse on phones.",
+      "fix": "Revert components/tabs.tsx to its original text-sm and gap-6."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/tabs-shrunk"
+}

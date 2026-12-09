@@ -1,0 +1,35 @@
+{
+  "id": "hours-label-wraps",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, add an 'Hours per week' tile to the row of stats. CS 161 is about 12 hours a week.",
+  "bug": "The row went to four columns on every screen size, so on a phone 'Hours per week' wraps onto three lines, its number sits lower than the others, and 'Enrolled' no longer fits its tile.",
+  "status": "block",
+  "ms": 40150,
+  "costUsd": 0.0325791,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "On phone the four-column grid squeezes the tiles: 'Hours per week' label wraps onto three lines, making that tile taller than the others and misaligned, and the tiles are very narrow.",
+      "fix": "Use a responsive grid such as grid-cols-2 sm:grid-cols-4 on phone so labels stay on one line and tiles stay equal height."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode on phone the 'Hours per week' label wraps to three lines and the 'SECTIONS' label nearly touches the tile edge, so the row looks cramped and uneven.",
+      "fix": "Use a responsive grid such as grid-cols-2 sm:grid-cols-4 so labels fit without wrapping."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "The stat tiles in the row look offset: the Enrolled, Sections and Hours tiles appear to overlap or sit misaligned with the outer container border, and the first tile seems wider than the rest.",
+      "fix": "Check the grid and tile widths so all four tiles are equal and aligned within the row."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/hours-label-wraps"
+}

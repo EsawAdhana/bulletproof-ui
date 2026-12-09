@@ -1,0 +1,23 @@
+{
+  "id": "goals-folded",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Add the course's learning goals under the description on the course page. I want them all visible, not hidden behind a click.",
+  "bug": "The goals are folded inside a closed 'Learning goals' toggle, though the request asked for them all to be visible.",
+  "status": "block",
+  "ms": 20997,
+  "costUsd": 0.0283471,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The learning goals sit inside a collapsed <details> element, so only the 'Learning goals' summary is visible and the list is hidden behind a click. The developer explicitly asked for all goals to be visible, not hidden.",
+      "fix": "Replace <details>/<summary> with a plain heading (e.g. a semibold label) followed by the always-visible <ul> of goals."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/goals-folded"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "review-cards-dark-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the course page, put each review on a light gray background instead of a border.",
+  "status": "pass",
+  "ms": 18869,
+  "costUsd": 0.0341911,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/review-cards-dark-ok"
+}

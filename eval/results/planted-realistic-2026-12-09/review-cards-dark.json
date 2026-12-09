@@ -1,0 +1,33 @@
+{
+  "id": "review-cards-dark",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the course page, put each review on a light gray background instead of a border.",
+  "bug": "The gray is a fixed light color, so in dark mode the reviews turn into light boxes with light gray text that is hard to read.",
+  "status": "block",
+  "ms": 19176,
+  "costUsd": 0.0384591,
+  "hard": [],
+  "code": [
+    {
+      "rule": "default-palette",
+      "severity": "block",
+      "problem": "`bg-stone-100` is from Tailwind's default palette. This app has its own colors and uses no stone anywhere else.",
+      "fix": "Use one of the theme's colors instead (surface, ink, muted, brand), or add this color to the theme.",
+      "file": "app/course/page.tsx",
+      "line": 61,
+      "text": "<li key={r.date} className=\"rounded-lg bg-stone-100 p-4\">"
+    }
+  ],
+  "judge": [
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the review cards turn near-white, so they glare against the dark page. The light gray muted text on them is very low contrast and hard to read. Desktop dark (course.desktop.dark) has the same problem.",
+      "fix": "Use a theme color token for the card background that adapts to dark mode, such as a subtle surface color, instead of a fixed light color. Check that the muted text is readable on it."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/review-cards-dark"
+}

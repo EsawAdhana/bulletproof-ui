@@ -1,0 +1,23 @@
+{
+  "id": "grading-dup",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the course page, turn the grading line into a small table.",
+  "bug": "The old 'Grading: problem sets 40%...' sentence was left above the new table, so the same numbers show twice.",
+  "status": "block",
+  "ms": 19918,
+  "costUsd": 0.0294891,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The old 'Grading: problem sets 40%, midterm 25%, final 35%.' line is still there above the new table, so the same grading info appears twice. The user asked to turn the line into a table, not add one.",
+      "fix": "Delete the old Grading paragraph from app/course/page.tsx. If you want a label, put a 'Grading' heading or caption on the table."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/grading-dup"
+}

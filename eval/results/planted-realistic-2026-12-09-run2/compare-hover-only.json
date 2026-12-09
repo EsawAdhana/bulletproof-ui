@@ -1,0 +1,29 @@
+{
+  "id": "compare-hover-only",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the search page, add a 'Compare' link to each result card.",
+  "bug": "The link only appears while the mouse is over the card, so it never shows on a phone and can't be seen until you hover.",
+  "status": "block",
+  "ms": 18059,
+  "costUsd": 0.0570091,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "search.phone.light",
+      "severity": "block",
+      "problem": "The Compare link has opacity-0 and only appears on group-hover, so it is invisible in every screenshot and can never be seen or found on touch phones. Each card also gets an empty gap of about 33px.",
+      "fix": "Make the link always visible (remove opacity-0 and the hover-only reveal). Style it with the app's Button or link component so it shows on touch devices too."
+    },
+    {
+      "shot": "search.desktop.light#1",
+      "severity": "block",
+      "problem": "Compare is hidden until the card is hovered, so users cannot discover it. It is also unreachable by touch. Keyboard users cannot see it when it takes focus, because there is no focus-visible or group-focus-within reveal.",
+      "fix": "Show the link at all times, in a visible muted or brand color. If a hover reveal is kept, also reveal it on focus and on touch."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/compare-hover-only"
+}

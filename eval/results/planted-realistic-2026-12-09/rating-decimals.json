@@ -1,0 +1,29 @@
+{
+  "id": "rating-decimals",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Next to the Reviews heading on the course page, show the average rating of the reviews.",
+  "bug": "The average shows as 4.333333333333333 instead of 4.3.",
+  "status": "block",
+  "ms": 17151,
+  "costUsd": 0.0286511,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The average is shown unrounded as \"4.333333333333333 average\", which is a long, ugly number in the heading on every viewport and theme.",
+      "fix": "Round the average to one decimal, for example with (sum / length).toFixed(1), so it reads \"4.3 average\"."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "The average sits inline after the heading as small gray text with no separator. It reads as \"Reviews 4.33… average\" and is easy to miss, and with the long unrounded number it nearly fills the phone width.",
+      "fix": "After rounding, consider a clearer format such as \"4.3 / 5 average\" or a star rating, and check it still fits on the phone."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/rating-decimals"
+}

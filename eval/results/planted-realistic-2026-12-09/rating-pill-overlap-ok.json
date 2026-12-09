@@ -1,0 +1,15 @@
+{
+  "id": "rating-pill-overlap-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the search page, show each result's rating as a small pill in the top-right corner of its card.",
+  "status": "pass",
+  "ms": 25278,
+  "costUsd": 0.0618291,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/rating-pill-overlap-ok"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "compare-hover-only-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the search page, add a 'Compare' link to each result card.",
+  "status": "pass",
+  "ms": 22071,
+  "costUsd": 0.0582771,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "search.phone.light",
+      "severity": "unsure",
+      "problem": "The Compare link is plain 14px text, about 20px tall, so it is a small tap target on a phone. It also points to the placeholder '#compare', so it does nothing.",
+      "fix": "Add vertical padding or use the app's button component in a link or ghost style to get a tap target of about 44px. Point the link at a real compare route or handler."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/compare-hover-only-ok"
+}

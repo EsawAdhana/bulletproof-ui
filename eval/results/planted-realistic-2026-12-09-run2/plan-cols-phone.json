@@ -1,0 +1,29 @@
+{
+  "id": "plan-cols-phone",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the plan page, show the quarters side by side on wider screens instead of one long list.",
+  "bug": "The two columns apply on phones too, so each quarter is squeezed into half the phone screen and course titles break into many short lines.",
+  "status": "block",
+  "ms": 20056,
+  "costUsd": 0.051579099999999996,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "plan.phone.light",
+      "severity": "block",
+      "problem": "The two-column grid is not limited to wider screens, so on a phone each column is only about 165px wide. Course names wrap one or two words per line (for example 'Computer / Organization / and / Systems'), and the rows become very tall and hard to read.",
+      "fix": "Use a single column by default and switch to two columns from a breakpoint, for example `grid grid-cols-1 md:grid-cols-2 gap-6`."
+    },
+    {
+      "shot": "plan.phone.dark",
+      "severity": "block",
+      "problem": "Same as light mode: the forced two columns on a phone squeeze the course names into narrow, heavily wrapped text, and the unit counts get cramped against them.",
+      "fix": "Make the grid two columns only at a wider breakpoint (`md:grid-cols-2`) and keep one column on phones."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/plan-cols-phone"
+}

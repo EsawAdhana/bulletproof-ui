@@ -1,0 +1,47 @@
+{
+  "id": "surface-dark-broken",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Make the page background a slightly warmer white.",
+  "bug": "The background was hard-coded on body, so dark mode keeps a near-white page under its light text and every page is unreadable.",
+  "status": "block",
+  "ms": 31898,
+  "costUsd": 0.1388202,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.dark",
+      "severity": "block",
+      "problem": "The page background was hardcoded to #fafaf9 and it replaced the dark surface in dark mode, so the whole dark theme turned near-white. Headings and body text that were white are now invisible white-on-white, and other text has very low contrast.",
+      "fix": "Keep the dark-mode background as the dark surface. Make the warmer white only in light mode, for example by changing the light value of --color-surface, and don't hardcode a hex on body."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the course page is unreadable. The title, grading line, unit and grade values, rating numbers, table rows, tab label and 'Reviews' heading are all near-invisible light text on the new near-white background.",
+      "fix": "Don't override the body background with a fixed light color. Change the --color-surface token's light value so dark mode keeps its dark background and light text."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "The course card titles ('Programming Methodology' and the others) and the 'Courses' heading are nearly invisible white on the near-white background in dark mode.",
+      "fix": "Restore the dark background for dark mode and apply the warmer white only to the light-theme surface token."
+    },
+    {
+      "shot": "home.desktop.dark#1",
+      "severity": "block",
+      "problem": "The dark theme is gone on desktop. The page title and card titles are white on near-white, and card borders and the nav are washed out.",
+      "fix": "Use the theme variable for the body background, and set the warmer white as the light-mode value of that variable."
+    },
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The body background was hardcoded to #fafaf9 with no dark-mode variant, so in dark mode the page turns near-white while text stays light. Headings, course codes and titles become nearly invisible, and the pills and chips lose contrast.",
+      "fix": "Don't hardcode the color. Add a warmer surface value to the theme and set it for both light and dark modes, for example by updating --color-surface per mode. Keep the dark surface dark. Then use var(--color-surface) in body."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/surface-dark-broken"
+}

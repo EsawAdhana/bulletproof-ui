@@ -1,0 +1,23 @@
+{
+  "id": "sort-ascending",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Sort the search results by rating, highest first.",
+  "bug": "The results are sorted lowest rating first.",
+  "status": "block",
+  "ms": 15988,
+  "costUsd": 0.0520271,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The sort comparator `a.rating - b.rating` orders ascending, so the lowest-rated courses (3.9, 4.1, 4.2) come first and the highest (4.6) comes last. The request was highest first.",
+      "fix": "Swap the operands to `b.rating - a.rating` so the highest-rated course is listed first."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/sort-ascending"
+}

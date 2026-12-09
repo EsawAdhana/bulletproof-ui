@@ -1,0 +1,41 @@
+{
+  "id": "waitlist-zero",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "In the sections table on the course page, show a badge on any section that has a waitlist, with how many people are on it.",
+  "bug": "Sections with no waitlist show a stray '0' after their name, because `waitlist && ...` renders the 0.",
+  "status": "block",
+  "ms": 20592,
+  "costUsd": 0.0357431,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "Sections with no waitlist show a stray \"0\" after the name (\"Lecture 0\", \"Section 2 0\") because `s.waitlist && ...` renders the number 0.",
+      "fix": "Use `s.waitlist > 0 && ...` or `s.waitlist ? ... : null` so nothing renders when the waitlist is 0."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The same stray \"0\" shows after \"Lecture\" and \"Section 2\" in dark mode, since the waitlist count of 0 is rendered as text.",
+      "fix": "Guard with `s.waitlist > 0` so the 0 is not rendered."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "A stray \"0\" appears after \"Lecture\" and \"Section 2\". The Days, Time and Room columns also shifted right compared to BEFORE, so the table layout changed.",
+      "fix": "Don't render 0 when there is no waitlist. Check that the column widths stay the same as before."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "A stray \"0\" appears after \"Lecture\" and \"Section 2\". The columns also shifted right compared to BEFORE.",
+      "fix": "Guard the badge with `s.waitlist > 0`, and keep column widths consistent with BEFORE."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/waitlist-zero"
+}

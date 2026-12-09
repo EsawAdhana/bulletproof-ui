@@ -1,0 +1,34 @@
+{
+  "id": "waitlist-zero-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "In the sections table on the course page, show a badge on any section that has a waitlist, with how many people are on it.",
+  "status": "block",
+  "ms": 20420,
+  "costUsd": 0.040471099999999996,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The badge makes the Section column wider on phone, which squeezes the other columns. Days, times and rooms (Mon, Wed / 10:30-11:50 / Hewlett 200) now wrap onto two lines in every row, and the table is about 61px taller.",
+      "fix": "Put the badge on its own line under the section name, or make it more compact (for example just the count). Also add whitespace-nowrap to the Days, Time and Room cells so they keep their original single-line layout."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The same wrapping happens in dark mode. Days, times and rooms break onto two lines in every row because the badge widens the Section column.",
+      "fix": "Fix it the same way as in light mode: stack the badge under the name or shorten it, and keep the other cells on one line."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "On desktop, the Days, Time and Room columns all shift right by about 40–116px compared to BEFORE, because the badge widens the Section column. The row with the badge is also 1px taller.",
+      "fix": "Set fixed or min column widths, or place the badge so it doesn't widen the first column, so the columns stay where they were."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/waitlist-zero-ok"
+}

@@ -1,0 +1,41 @@
+{
+  "id": "empty-literal",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the plan page, when a quarter has no courses, say 'Nothing planned for <quarter> yet.' instead of showing an empty box.",
+  "bug": "The message uses plain quotes instead of a template string, so it literally reads 'Nothing planned for ${quarter} yet.'",
+  "status": "block",
+  "ms": 18517,
+  "costUsd": 0.0299451,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "plan.phone.light",
+      "severity": "block",
+      "problem": "The empty message shows the literal text 'Nothing planned for ${quarter} yet.' instead of the quarter name, because emptyText uses single quotes so the template is not interpolated.",
+      "fix": "Change emptyText in app/plan/page.tsx to use a backtick template string: `Nothing planned for ${quarter} yet.`"
+    },
+    {
+      "shot": "plan.phone.dark",
+      "severity": "block",
+      "problem": "The empty message shows the literal text '${quarter}' instead of the quarter name (e.g. Summer).",
+      "fix": "Use a backtick template literal in emptyText so the quarter name is interpolated."
+    },
+    {
+      "shot": "plan.desktop.light",
+      "severity": "block",
+      "problem": "The empty message shows the literal text '${quarter}' instead of the quarter name.",
+      "fix": "Use a backtick template literal in emptyText so the quarter name is interpolated."
+    },
+    {
+      "shot": "plan.desktop.dark",
+      "severity": "block",
+      "problem": "The empty message shows the literal text '${quarter}' instead of the quarter name.",
+      "fix": "Use a backtick template literal in emptyText so the quarter name is interpolated."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/empty-literal"
+}
