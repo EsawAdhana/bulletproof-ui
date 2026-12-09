@@ -55,23 +55,41 @@ False is a misread, something not in the screenshot, or not a problem.
 
 The replay above measures the judge on real runs, but every finding needs a label
 afterwards, and many are judgment calls. `eval/planted.ts` measures the whole check
-on cases whose right answer is known before it runs. `eval/planted-cases.ts` holds
-15 bug cases and 15 clean cases on `fixtures/next-app`, with a course page added
-(a photo, a row of stats, a table). A bug case does what its request asks and plants
-one problem a user would notice (text off the edge on a phone, white on white in dark
-mode, a deleted section, leftover debug text, a broken image, and so on). A clean case
-does what was asked in the app's own components and colors.
+on cases whose right answer is known before it runs, in two sets.
 
-1. `node eval/planted.ts run` runs one real check per case, with the judge from your
-   `claude` login, and writes `results/planted-<date>/<id>.json`. Finished cases are
-   skipped, so it can be stopped and started again. Screenshots and review pages go to
-   `data/planted/`. On 2026-12-09, 30 cases took about 10 minutes and $0.94 to $1.19 of judge per run, and two runs gave the same result.
-2. Read each case that was sent back and write `results/planted-<date>/verdicts.json`:
-   `{"<id>": {"named": true, "note": "..."}}`, where `named` says whether a problem it
-   sent back is the planted bug (for a clean case: whether the problem is really in
-   the change).
-3. `node eval/planted.ts score` writes `results/planted-<date>/RESULTS.md`: how many
-   planted bugs were caught and how many clean changes were sent back, with every
-   problem the check gave.
+- `obvious` (`eval/planted-cases.ts`): 15 bug cases and 15 clean cases on
+  `fixtures/next-app` with a course page added. Each bug is one a user would spot at
+  once (white on white in dark mode, a deleted section, leftover debug text, a broken
+  image, and so on).
+- `realistic` (`eval/planted-realistic.ts`): 30 bugs on a course planner
+  (`fixtures/planner`, copied over the fixture app), each modeled on one a coding agent
+  shipped in my own sessions on Stanford Root and a CS 145 study site, e.g. a label that
+  wraps and knocks a row of numbers out of line, a table that stops short of its box,
+  an unrequested change to the shared Button, a list folded away when the request said
+  to keep it open, a color that only breaks in dark mode, or a total that counts courses
+  instead of adding units. Every bug has a clean twin with the same request, done
+  correctly, so a false alarm can't come from the request itself. 13 bugs are marked
+  clear (seen at a glance) and 17 subtle (they take a second look, a number read, or
+  another viewport or color scheme).
 
-`test/planted-cases.test.ts` checks that every case still applies to the fixture app.
+1. `node eval/planted.ts verify --set realistic` checks the realistic set before any
+   judge runs. For each case it typechecks the app, opens the page in a browser, and
+   runs the case's proof (e.g. "the Hours tile's number sits lower than the others on a
+   phone"), which must be true on every bug case and false on every twin. It writes
+   `proofs.json`.
+2. `node eval/planted.ts run --set <set> [--jobs n]` runs one real check per case, with
+   the judge from your `claude` login, and writes `results/<set>-<date>/<id>.json`.
+   Finished cases are skipped, so it can be stopped and started again. Screenshots and
+   review pages go to `data/planted/`. On 2026-12-09, the obvious set took about
+   10 minutes and ~$1 of judge per run, and the realistic set took about 15 minutes
+   and $2.55 per run, with its two runs going at once (four checks at a time).
+3. Read each case that was sent back and write `verdicts.json` next to the results:
+   `{"<id>": {"named": true, "by": ["judge"], "note": "..."}}`, where `named` says
+   whether a problem it sent back is the planted bug (for a clean case: whether the
+   problem is really in the change), and `by` lists which checks named it.
+4. `node eval/planted.ts score --set <set>` writes `RESULTS.md`: how many planted bugs
+   were caught (by tier, for the realistic set) and how many clean changes were sent
+   back, with every problem the check gave.
+
+`test/planted-cases.test.ts` checks that every case still applies to its app and that
+every realistic bug has a twin with the same request and proof.

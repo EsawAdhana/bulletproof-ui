@@ -9,7 +9,21 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export type Edit = { file: string; find: string; replace: string } | { file: string; write: string };
-export type Case = { id: string; kind: 'bug' | 'clean'; request: string; bug?: string; edits: Edit[] };
+/** How to see a planted bug in a browser: true when the bug is on the page. Runs as the body of a function, with the helpers in eval/planted.ts. */
+export type Proof = { path: string; viewport: 'phone' | 'desktop'; scheme?: 'light' | 'dark'; js: string };
+export type Case = {
+  id: string;
+  kind: 'bug' | 'clean';
+  request: string;
+  bug?: string;
+  edits: Edit[];
+  /** Realistic set only. clear: seen at a glance on the page the request is about. subtle: needs a second look, a number read, or another viewport or color scheme. */
+  tier?: 'clear' | 'subtle';
+  /** Realistic set only. Shows the bug on the bug case and must not on its clean twin. */
+  proof?: Proof;
+  /** Realistic set only. The other case with the same request. */
+  twin?: string;
+};
 
 const COURSE_PAGE = `import { Button } from '@/components/ui/button';
 
