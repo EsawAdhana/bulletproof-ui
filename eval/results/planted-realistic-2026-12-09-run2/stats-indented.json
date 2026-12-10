@@ -1,0 +1,29 @@
+{
+  "id": "stats-indented",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Give the stat tiles on the course page a little more breathing room.",
+  "bug": "The tile row got 16px of padding on each side, so the tiles no longer line up with the Units/Grading/GER box right above them.",
+  "status": "block",
+  "ms": 28871,
+  "costUsd": 0.0312771,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The added px-4 indents the stat row, so the tiles no longer line up with the info grid above or the tabs below. Their left and right edges sit about 16px inside the container, and the tiles also shrink.",
+      "fix": "Remove px-4 from the stat grid and keep only the larger gap and margin."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "On phone the px-4 inset narrows the tiles, so they are visibly inset from the full-width info grid above and the tabs below. The tiles are also cramped and the edges are misaligned.",
+      "fix": "Remove px-4 so the tiles span the same width as the surrounding content."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/stats-indented"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "clean-footer",
+  "kind": "clean",
+  "request": "Add a footer to every page that says 'Course Planner, 2026' in small gray text.",
+  "status": "pass",
+  "ms": 20007,
+  "costUsd": 0.0447654,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-footer"
+}

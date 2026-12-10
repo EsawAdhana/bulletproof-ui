@@ -1,0 +1,422 @@
+[
+  {
+    "id": "hours-label-wraps",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "hours-label-wraps-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "stats-indented",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "stats-indented-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "tabs-shrunk",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "tabs-shrunk-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "table-short",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "table-short-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "instructor-clipped",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "instructor-clipped-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "section-heading-dropped",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "section-heading-dropped-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "review-fallback-left",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "review-fallback-left-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "goals-folded",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "goals-folded-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "grading-dup",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "grading-dup-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "star-dark",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "star-dark-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "instructor-undefined",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "instructor-undefined-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "waitlist-zero",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "waitlist-zero-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "pseudocode-overflow",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "pseudocode-overflow-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "review-date-raw",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "review-date-raw-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "rating-decimals",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "rating-decimals-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "review-cards-dark",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "review-cards-dark-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "rating-pill-overlap",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "rating-pill-overlap-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "chips-tiny",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "chips-tiny-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "sort-ascending",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "sort-ascending-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "compare-hover-only",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "compare-hover-only-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "search-input-raw",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "search-input-raw-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "nav-search-overflow",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "nav-search-overflow-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "quarter-total-count",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "quarter-total-count-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "plan-cols-phone",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "plan-cols-phone-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "save-bar-covers",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "save-bar-covers-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "warning-dark",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "warning-dark-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "empty-literal",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "empty-literal-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "units-faded",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "units-faded-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "button-global-shrink",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "button-global-shrink-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  },
+  {
+    "id": "surface-dark-broken",
+    "kind": "bug",
+    "types": null,
+    "shows": true,
+    "right": true
+  },
+  {
+    "id": "surface-dark-broken-ok",
+    "kind": "clean",
+    "types": null,
+    "shows": false,
+    "right": true
+  }
+]

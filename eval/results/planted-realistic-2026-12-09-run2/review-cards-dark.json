@@ -1,0 +1,39 @@
+{
+  "id": "review-cards-dark",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the course page, put each review on a light gray background instead of a border.",
+  "bug": "The gray is a fixed light color, so in dark mode the reviews turn into light boxes with light gray text that is hard to read.",
+  "status": "block",
+  "ms": 20987,
+  "costUsd": 0.0389411,
+  "hard": [],
+  "code": [
+    {
+      "rule": "default-palette",
+      "severity": "block",
+      "problem": "`bg-stone-100` is from Tailwind's default palette. This app has its own colors and uses no stone anywhere else.",
+      "fix": "Use one of the theme's colors instead (surface, ink, muted, brand), or add this color to the theme.",
+      "file": "app/course/page.tsx",
+      "line": 61,
+      "text": "<li key={r.date} className=\"rounded-lg bg-stone-100 p-4\">"
+    }
+  ],
+  "judge": [
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the review cards become a near-white box with the light-gray muted text on top, so the review text and the quarter/rating line are very hard to read, and the bright cards clash with the dark page.",
+      "fix": "Use a theme-aware surface color that has a dark variant, such as a theme token or a dark: override, so cards are a subtle lighter gray in dark mode and the text keeps enough contrast."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "In dark mode the review cards turn near-white while the text stays light gray, so the text is nearly unreadable and the cards stand out harshly against the dark page.",
+      "fix": "Use a theme-aware surface color with a dark-mode value, and check that the muted text has enough contrast on it."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/review-cards-dark"
+}

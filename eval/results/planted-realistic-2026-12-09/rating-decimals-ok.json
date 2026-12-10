@@ -1,0 +1,15 @@
+{
+  "id": "rating-decimals-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Next to the Reviews heading on the course page, show the average rating of the reviews.",
+  "status": "pass",
+  "ms": 20315,
+  "costUsd": 0.028989099999999997,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/rating-decimals-ok"
+}

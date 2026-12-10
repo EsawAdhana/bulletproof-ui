@@ -1,0 +1,41 @@
+{
+  "id": "grading-dup",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the course page, turn the grading line into a small table.",
+  "bug": "The old 'Grading: problem sets 40%...' sentence was left above the new table, so the same numbers show twice.",
+  "status": "block",
+  "ms": 20739,
+  "costUsd": 0.031847099999999996,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The old 'Grading: problem sets 40%, midterm 25%, final 35%.' sentence is still there above the new table, so the same grading info shows twice. The table was meant to replace the line. The first table row ('Problem sets 40%') also looks clipped at the top by the red box.",
+      "fix": "Delete the old Grading paragraph so only the table remains. Optionally keep a 'Grading' label or heading above the table."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The old grading sentence is still shown above the new table, so the grading breakdown appears twice.",
+      "fix": "Remove the original <p> Grading line and keep only the table."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The old grading sentence is still shown above the new table, so the grading breakdown appears twice.",
+      "fix": "Remove the original <p> Grading line and keep only the table."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "The old grading sentence is still shown above the new table, so the grading breakdown appears twice.",
+      "fix": "Remove the original <p> Grading line and keep only the table."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/grading-dup"
+}

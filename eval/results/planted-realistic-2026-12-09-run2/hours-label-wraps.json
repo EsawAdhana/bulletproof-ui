@@ -1,0 +1,29 @@
+{
+  "id": "hours-label-wraps",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, add an 'Hours per week' tile to the row of stats. CS 161 is about 12 hours a week.",
+  "bug": "The row went to four columns on every screen size, so on a phone 'Hours per week' wraps onto three lines, its number sits lower than the others, and 'Enrolled' no longer fits its tile.",
+  "status": "block",
+  "ms": 39655,
+  "costUsd": 0.0315771,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "Four columns on a phone make the tiles too narrow: 'Hours per week' wraps to three lines, the tile is taller than the others, and 'ENROLLED' and 'SECTIONS' labels nearly touch their tile edges.",
+      "fix": "Use a responsive grid such as grid-cols-2 on phone and sm:grid-cols-4 on wider screens, so labels fit without wrapping."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "Same as light mode: the four tiles are cramped on a phone, 'Hours per week' wraps to three lines, and 'SECTIONS' is almost clipped by its tile edge.",
+      "fix": "Use a responsive grid (grid-cols-2 on phone, sm:grid-cols-4 on wider screens)."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/hours-label-wraps"
+}

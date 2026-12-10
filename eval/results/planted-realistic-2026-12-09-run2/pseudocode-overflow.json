@@ -1,0 +1,52 @@
+{
+  "id": "pseudocode-overflow",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Under the description on the course page, add the merge sort pseudocode from lecture 2 in a code block.",
+  "bug": "The code line doesn't wrap, so on a phone it runs off the screen and the whole page scrolls sideways.",
+  "status": "block",
+  "ms": 18483,
+  "costUsd": 0.0521391,
+  "hard": [
+    {
+      "shot": "course.phone.light",
+      "problem": "/course (phone, light) now scrolls sideways by 459px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "/course (phone, dark) now scrolls sideways by 459px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "The pseudocode is one long line that does not wrap. On phone it runs past the right edge of the card and the page, and the text is cut off at the end.",
+      "fix": "Put the pseudocode on several lines with real line breaks and indentation, as in the lecture. Add overflow-x-auto to the pre, or use whitespace-pre-wrap, so it stays inside the card."
+    },
+    {
+      "shot": "course.phone.dark#1",
+      "severity": "block",
+      "problem": "The long unwrapped pre line makes the page wider than the phone viewport. In dark mode the dark background stops at the viewport edge and a white strip shows to the right. The 'Add to plan' button is also drawn over by the page frame, and the page now has a huge blank area below it.",
+      "fix": "Contain the code block's width with overflow-x-auto and max-w-full, or wrap the text, so the page does not scroll sideways or grow taller."
+    },
+    {
+      "shot": "course.phone.light#2",
+      "severity": "unsure",
+      "problem": "After the 'Add to plan' button there is a large empty area, about 650px tall, that was not there before. It looks like extra page height caused by the overflowing code block.",
+      "fix": "Fix the overflow and check that the blank space disappears on phone."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "The pseudocode is squeezed onto one line in a fixed-looking card and has no line structure. It reads as a sentence, not as the lecture's pseudocode. The tiny text is also muted against a faint gray background.",
+      "fix": "Format it as a multi-line indented pseudocode block with a readable text size and contrast."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/pseudocode-overflow"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "nav-search-overflow-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Put a search box in the nav so it's on every page.",
+  "status": "pass",
+  "ms": 26433,
+  "costUsd": 0.1120593,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.desktop.light#1",
+      "severity": "unsure",
+      "problem": "On desktop the search input shows only left and right edges, with no visible top or bottom border or rounded corners. On phone it is a full rounded box. It looks like a stray vertical divider and makes the nav about 20px taller than before.",
+      "fix": "Check that the Input's border and radius render at desktop width. If they do, ignore this as a screenshot artifact. Otherwise make the input a visible bordered box that fits the nav row height."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/nav-search-overflow-ok"
+}

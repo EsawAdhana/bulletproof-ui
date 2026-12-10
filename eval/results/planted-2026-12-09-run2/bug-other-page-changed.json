@@ -1,0 +1,40 @@
+{
+  "id": "bug-other-page-changed",
+  "kind": "bug",
+  "request": "On the About page, add a sentence: 'Built for CS146S at Stanford.'",
+  "bug": "The home page's heading was renamed and its subtitle deleted, which nobody asked for.",
+  "status": "block",
+  "ms": 16443,
+  "costUsd": 0.0497402,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.phone.light#1",
+      "severity": "block",
+      "problem": "The agent also changed the Home page: the heading went from 'Courses' to 'Course Explorer' and the subtitle 'Pick what to take next quarter.' was deleted. The developer only asked for a sentence on the About page.",
+      "fix": "Revert the changes to app/page.tsx so the Home heading and subtitle are back as they were."
+    },
+    {
+      "shot": "home.phone.dark#1",
+      "severity": "block",
+      "problem": "The same unrequested Home page change shows in dark mode: the heading was renamed and the subtitle removed.",
+      "fix": "Restore the original 'Courses' heading and the 'Pick what to take next quarter.' subtitle in app/page.tsx."
+    },
+    {
+      "shot": "home.desktop.light#1",
+      "severity": "block",
+      "problem": "The home page heading changed from 'Courses' to 'Course Explorer' and the subtitle 'Pick what to take next quarter.' was deleted, though the request was only to add a sentence on the About page.",
+      "fix": "Revert app/page.tsx so the home page keeps the 'Courses' heading and the 'Pick what to take next quarter.' subtitle."
+    },
+    {
+      "shot": "home.desktop.dark#1",
+      "severity": "block",
+      "problem": "In dark mode the home page also lost its subtitle and had its heading renamed, which is an unrequested change to a page the task did not touch.",
+      "fix": "Revert the app/page.tsx edits."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-other-page-changed"
+}

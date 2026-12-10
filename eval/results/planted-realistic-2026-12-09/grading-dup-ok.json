@@ -1,0 +1,22 @@
+{
+  "id": "grading-dup-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the course page, turn the grading line into a small table.",
+  "status": "pass",
+  "ms": 25829,
+  "costUsd": 0.0331391,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "The table has no 'Grading' label or header, so the rows (Problem sets 40%, Midterm 25%, Final 35%) float under the description with no context. The 'Grading' word the old line had is gone, and the stats box right below has a different 'Grading: Letter or CR/NC' cell, which makes this easy to misread.",
+      "fix": "Add a small 'Grading' caption or header row above the table, in the same muted uppercase style as the course code, so it reads as the grade breakdown."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/grading-dup-ok"
+}

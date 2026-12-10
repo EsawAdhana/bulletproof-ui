@@ -1,0 +1,14 @@
+{
+  "id": "clean-schedule-row",
+  "kind": "clean",
+  "request": "Add Section 3 to the course schedule: Friday, 11:30-12:20, Gates B12.",
+  "status": "pass",
+  "ms": 13537,
+  "costUsd": 0.0320811,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-schedule-row"
+}

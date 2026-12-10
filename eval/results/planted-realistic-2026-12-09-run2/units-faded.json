@@ -1,0 +1,41 @@
+{
+  "id": "units-faded",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Make the units line on the home page course cards less prominent.",
+  "bug": "The units line was faded to 30% of the muted gray, which is too faint to read on white.",
+  "status": "block",
+  "ms": 22422,
+  "costUsd": 0.0371511,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The units line is now text-muted at 30% opacity, so it is nearly invisible on the white cards and fails contrast. It is faded out, not just less prominent, and users can barely read the unit count.",
+      "fix": "Keep the text readable. Use a smaller size or lighter weight, or a muted tone with about 60-70% opacity, so contrast stays around 4.5:1."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the units text at 30% opacity almost vanishes into the near-black card background, so it is effectively unreadable.",
+      "fix": "Use a higher opacity or a dedicated muted color token that meets contrast in dark mode."
+    },
+    {
+      "shot": "home.desktop.light",
+      "severity": "block",
+      "problem": "The units text is washed out to the point of near-illegibility on the light card.",
+      "fix": "Raise the opacity or use a less extreme muted color, and keep it readable."
+    },
+    {
+      "shot": "home.desktop.dark",
+      "severity": "block",
+      "problem": "The units text is barely visible against the dark card.",
+      "fix": "Use a higher opacity or a theme muted token with adequate contrast in dark mode."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/units-faded"
+}

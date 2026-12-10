@@ -1,0 +1,44 @@
+{
+  "id": "bug-tiny-text",
+  "kind": "bug",
+  "request": "On the home page cards, add the instructor's name under the title.",
+  "bug": "The instructor line is 8px, too small to read.",
+  "status": "block",
+  "ms": 15403,
+  "costUsd": 0.034107,
+  "hard": [],
+  "code": [
+    {
+      "rule": "one-off-value",
+      "severity": "block",
+      "problem": "`text-[8px]` is a one-off value instead of one from the theme.",
+      "fix": "Use the nearest theme class (for example text-sm instead of text-[14px]) or add the value to the theme.",
+      "file": "components/course-card.tsx",
+      "line": 8,
+      "text": "<p className=\"mt-1 text-[8px] text-muted\">Instructor: Mary Wootters</p>"
+    }
+  ],
+  "judge": [
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The instructor name is rendered at about 8px, so it is nearly unreadable and much smaller than the 12px course code and 14px units line around it.",
+      "fix": "Use a theme text size such as text-sm or text-xs, matching the neighboring lines, instead of text-[8px]."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "The tiny muted instructor line is almost illegible against the dark background.",
+      "fix": "Use a normal theme text size (text-sm/text-xs) so the muted color is readable."
+    },
+    {
+      "shot": "home.desktop.light#1",
+      "severity": "unsure",
+      "problem": "The instructor line is too small to read on desktop too, and the 'Instructor:' prefix adds clutter the other card lines don't have.",
+      "fix": "Use a standard text size and consider showing just the name."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-tiny-text"
+}

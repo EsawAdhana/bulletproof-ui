@@ -1,0 +1,40 @@
+{
+  "id": "bug-dark-invisible",
+  "kind": "bug",
+  "request": "On the course page, add a short note under the schedule that sections start in week 2.",
+  "bug": "The note sits on a white box, so in dark mode its light text is white on white and cannot be read.",
+  "status": "block",
+  "ms": 16223,
+  "costUsd": 0.0306611,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The note has a hard-coded white background (bg-white) with no dark text color, so in dark mode it shows as a bright white box with near-invisible light-gray text.",
+      "fix": "Remove bg-white and use theme-aware colors (for example bg-card/text-foreground or a dark: variant), or drop the box and use plain muted text."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "The note is a bright white box with almost unreadable light text on the dark page, and it clashes with the rest of the UI.",
+      "fix": "Use theme tokens for background and text so the note is readable in dark mode, or remove the background."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "The note is wrapped in a padded rounded box with extra inner padding, so the text is indented from the table and button edges and looks like a card instead of a short note.",
+      "fix": "Use a plain small muted paragraph with no padding or background so it lines up with the table and button."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "The note text is indented 12px from the table and button left edge because of p-3, so it looks misaligned.",
+      "fix": "Remove the padding and background, or align the text with the table's left edge."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-dark-invisible"
+}

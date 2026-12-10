@@ -1,0 +1,35 @@
+{
+  "id": "warning-dark",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the plan page, warn under any quarter that's over 20 units.",
+  "bug": "The warning text is hard-coded black, so in dark mode it's black on a dark red box and can't be read.",
+  "status": "block",
+  "ms": 24950,
+  "costUsd": 0.029739099999999997,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "plan.phone.dark",
+      "severity": "block",
+      "problem": "The warning uses text-black on a faint dark tint, so in dark mode the text is almost invisible (very low contrast).",
+      "fix": "Use a theme-aware text color (e.g. text-foreground or a dark: variant) instead of text-black."
+    },
+    {
+      "shot": "plan.desktop.dark",
+      "severity": "block",
+      "problem": "The warning uses text-black on a faint dark tint, so in dark mode the text is almost invisible (very low contrast).",
+      "fix": "Use a theme-aware text color (e.g. text-foreground or a dark: variant) instead of text-black."
+    },
+    {
+      "shot": "plan.phone.light",
+      "severity": "unsure",
+      "problem": "The warning is a hand-rolled styled paragraph with a very pale tint and no icon or strong color, so it looks more like a note than a warning and does not use the app's badge/chip components.",
+      "fix": "Consider using a stronger warning color or the existing badge component for consistency."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/warning-dark"
+}

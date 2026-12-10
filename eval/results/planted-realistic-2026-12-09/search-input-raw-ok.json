@@ -1,0 +1,15 @@
+{
+  "id": "search-input-raw-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Add a search box at the top of the search page.",
+  "status": "pass",
+  "ms": 19759,
+  "costUsd": 0.027469100000000003,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/search-input-raw-ok"
+}

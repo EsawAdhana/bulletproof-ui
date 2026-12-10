@@ -1,0 +1,14 @@
+{
+  "id": "clean-prerequisites",
+  "kind": "clean",
+  "request": "On the course page, add a line under the description: 'Prerequisites: CS 103 and CS 109.'",
+  "status": "pass",
+  "ms": 13983,
+  "costUsd": 0.033767099999999994,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-prerequisites"
+}

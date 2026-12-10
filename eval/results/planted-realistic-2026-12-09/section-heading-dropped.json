@@ -1,0 +1,23 @@
+{
+  "id": "section-heading-dropped",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, move the reviews above the sections table.",
+  "bug": "The Sections heading was lost in the move, so the table sits right under the last review with no title.",
+  "status": "block",
+  "ms": 16436,
+  "costUsd": 0.0450051,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light#2",
+      "severity": "block",
+      "problem": "The \"Sections\" heading was deleted and not put back, so the sections table now sits under the last review with no title. It looks like part of the reviews list, and the id=\"sections\" anchor the Sections tab points to is gone.",
+      "fix": "Add back `<h2 id=\"sections\" className=\"mt-8 text-lg font-semibold\">Sections</h2>` directly above the table, after the reviews list."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/section-heading-dropped"
+}

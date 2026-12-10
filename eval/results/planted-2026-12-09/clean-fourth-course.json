@@ -1,0 +1,14 @@
+{
+  "id": "clean-fourth-course",
+  "kind": "clean",
+  "request": "Add CS 109, Probability for Computer Scientists, 5 units, to the courses on the home page.",
+  "status": "pass",
+  "ms": 16599,
+  "costUsd": 0.0322571,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-fourth-course"
+}

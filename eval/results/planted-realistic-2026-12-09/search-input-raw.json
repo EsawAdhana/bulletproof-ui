@@ -1,0 +1,45 @@
+{
+  "id": "search-input-raw",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Add a search box at the top of the search page.",
+  "bug": "It's a bare <input> instead of the app's Input, so it has square corners, a full-strength border, and a different height from the app's other controls.",
+  "status": "block",
+  "ms": 17725,
+  "costUsd": 0.029857099999999998,
+  "hard": [],
+  "code": [
+    {
+      "rule": "plain-element",
+      "severity": "block",
+      "problem": "Plain <input> where the app has its own component.",
+      "fix": "Use the component from components/ui/input.",
+      "file": "app/search/page.tsx",
+      "line": 12,
+      "text": "<input type=\"search\" placeholder=\"Search by code or title\" className=\"mt-4 w-full border px-2 py-1 text-sm\" />"
+    }
+  ],
+  "judge": [
+    {
+      "shot": "search.phone.light",
+      "severity": "block",
+      "problem": "The search box has a sharp-cornered black 1px border and tight padding, while the chips and cards around it use rounded, soft gray borders, so it looks unstyled and out of place.",
+      "fix": "Use the app's Input component from components/ui/input so the radius, border color, padding and height match the rest of the UI."
+    },
+    {
+      "shot": "search.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the input has a stark bright white border with square corners, clashing with the subtle dim borders on the chips and cards.",
+      "fix": "Use the themed Input component so the border color and radius follow the dark theme."
+    },
+    {
+      "shot": "search.desktop.light",
+      "severity": "unsure",
+      "problem": "The input is short (about 28px tall) with small text, which looks cramped next to the roomier chips, and is a small tap target.",
+      "fix": "Use the Input component's standard height and padding."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/search-input-raw"
+}

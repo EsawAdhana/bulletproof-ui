@@ -1,0 +1,52 @@
+{
+  "id": "bug-fixed-nav-covers",
+  "kind": "bug",
+  "request": "Make the nav stay at the top of the screen when you scroll.",
+  "bug": "Nothing makes room for the fixed nav, so it covers the top of every page, including the first line of text.",
+  "status": "block",
+  "ms": 20120,
+  "costUsd": 0.0801222,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.light#1",
+      "severity": "block",
+      "problem": "The nav is now fixed, so it no longer takes up space in the page, and it covers the top of the 'About' heading, which is cut off. The same happens on desktop and in dark mode, and presumably on every page.",
+      "fix": "Add top padding to the page content, or to the layout wrapper, equal to the nav height (about pt-12 or 3rem) so the first content sits below the fixed nav."
+    },
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "The nav is now fixed and no longer takes up space, so the page content slid up underneath it. The \"CS 161\" label above the course title is hidden behind the nav, and the title now sits right against the nav's bottom border. The same happens on phone and desktop, in light and dark mode.",
+      "fix": "Add top padding to the page or main wrapper that matches the nav height (about pt-12 or a shared nav-height variable), so content starts below the fixed nav."
+    },
+    {
+      "shot": "home.phone.light#1",
+      "severity": "block",
+      "problem": "The nav is now fixed and out of the page flow, so the page content moved up under it and the top of the 'Courses' heading is covered by the nav bar.",
+      "fix": "Add top padding to the page or body equal to the nav height (about pt-12), or use a sticky nav so it keeps its space in the flow."
+    },
+    {
+      "shot": "home.phone.dark#1",
+      "severity": "block",
+      "problem": "The fixed nav covers the top of the 'Courses' heading in dark mode, because the content moved up into the space the nav used to occupy.",
+      "fix": "Offset the content by the nav height, or switch the nav to sticky."
+    },
+    {
+      "shot": "home.desktop.light#1",
+      "severity": "block",
+      "problem": "The 'Courses' heading is clipped by the fixed nav on desktop, because the nav no longer takes up space in the layout.",
+      "fix": "Add top padding equal to the nav height to the main content, or use sticky positioning."
+    },
+    {
+      "shot": "home.desktop.dark#1",
+      "severity": "block",
+      "problem": "The 'Courses' heading is clipped by the fixed nav on desktop in dark mode, because the nav no longer takes up space in the layout.",
+      "fix": "Add top padding equal to the nav height to the main content, or use sticky positioning."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-fixed-nav-covers"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "clean-grading-line",
+  "kind": "clean",
+  "request": "On the home page cards, show the grading option after the units, like '5 units, Letter or CR/NC'.",
+  "status": "pass",
+  "ms": 12643,
+  "costUsd": 0.0330491,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-grading-line"
+}

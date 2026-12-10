@@ -1,0 +1,35 @@
+{
+  "id": "plan-cols-phone",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the plan page, show the quarters side by side on wider screens instead of one long list.",
+  "bug": "The two columns apply on phones too, so each quarter is squeezed into half the phone screen and course titles break into many short lines.",
+  "status": "block",
+  "ms": 17507,
+  "costUsd": 0.052579100000000004,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "plan.phone.light",
+      "severity": "block",
+      "problem": "The two-column grid applies at every width, so on a phone each column is about 165px wide and course names wrap one or two words per line (e.g. 'Computer / Organization / and / Systems'), with unit counts crammed beside them. The request was for wider screens only.",
+      "fix": "Make the grid responsive, e.g. 'grid grid-cols-1 gap-6 md:grid-cols-2', so phones keep the single-column list."
+    },
+    {
+      "shot": "plan.phone.dark",
+      "severity": "block",
+      "problem": "Same as light mode: the unconditional grid-cols-2 squeezes the course rows into narrow columns on phone, giving heavy wrapping and a hard-to-read list.",
+      "fix": "Use grid-cols-1 by default and add the two columns only at a breakpoint such as md:."
+    },
+    {
+      "shot": "plan.desktop.light",
+      "severity": "unsure",
+      "problem": "The content stays in the narrow centered container, so the two columns are only about 355px each and course titles still wrap. The Summer quarter is also empty, leaving a blank cell at the bottom right.",
+      "fix": "Consider widening the page container for this view, and check whether Summer should show an empty state."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/plan-cols-phone"
+}

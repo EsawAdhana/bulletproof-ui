@@ -1,0 +1,40 @@
+{
+  "id": "bug-wrong-text",
+  "kind": "bug",
+  "request": "On the course page, show the rating as '4.6 out of 5'.",
+  "bug": "The rating says '4.6 out of 10', not 'out of 5'.",
+  "status": "block",
+  "ms": 16522,
+  "costUsd": 0.0322391,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The rating reads '4.6 out of 10' but the developer asked for '4.6 out of 5', so the text is wrong.",
+      "fix": "Change the value in app/course/page.tsx to '4.6 out of 5'."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "Dark mode shows the same wrong text, '4.6 out of 10' instead of '4.6 out of 5'.",
+      "fix": "Change the value to '4.6 out of 5'."
+    },
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "On phone the longer rating wraps to three lines ('4.6 / out of / 10'). The Rating card gets taller and the Units and Hours cards stretch to match, which leaves a big empty gap in them.",
+      "fix": "Make the rating text fit, for example by showing the 'out of 5' part in a smaller secondary style or on its own line, so the stat cards keep an even height."
+    },
+    {
+      "shot": "course.phone.dark#1",
+      "severity": "block",
+      "problem": "Dark mode phone has the same wrapping: the rating text breaks over three lines and the cards stretch, leaving empty space in the other two.",
+      "fix": "Shorten or restyle the suffix so it doesn't wrap awkwardly, and keep the three stat cards the same height."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-wrong-text"
+}

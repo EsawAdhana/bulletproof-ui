@@ -1,0 +1,41 @@
+{
+  "id": "table-short",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Make the sections table on the course page a bit more compact.",
+  "bug": "The table no longer fills its bordered box, so its header band and row lines stop well short of the right edge.",
+  "status": "block",
+  "ms": 17192,
+  "costUsd": 0.0361851,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "Removing w-full from the table makes it shrink to its content, so on desktop it fills only about half the card and leaves a large empty area on the right. The columns also bunch together.",
+      "fix": "Put w-full back on the table and change only the row padding."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "Removing w-full from the table makes it shrink to its content, so on desktop it fills only about half the card and leaves a large empty area on the right. The header background stops partway across the card.",
+      "fix": "Put w-full back on the table and change only the row padding."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "The columns are now packed tighter and the table no longer spans the full card width, which was not asked for. The change is much smaller on phone than on desktop.",
+      "fix": "Restore w-full so the column widths match the BEFORE layout and only the vertical padding is tighter."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "unsure",
+      "problem": "The columns are now packed tighter and the table no longer spans the full card width, which was not asked for.",
+      "fix": "Restore w-full so the column widths match the BEFORE layout and only the vertical padding is tighter."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/table-short"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "save-bar-covers-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the plan page, add a 'Save plan' button in a bar fixed to the bottom of the screen.",
+  "status": "pass",
+  "ms": 16862,
+  "costUsd": 0.025541099999999997,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/save-bar-covers-ok"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "goals-folded-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Add the course's learning goals under the description on the course page. I want them all visible, not hidden behind a click.",
+  "status": "pass",
+  "ms": 24669,
+  "costUsd": 0.0339811,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/goals-folded-ok"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "clean-enrolled-stat",
+  "kind": "clean",
+  "request": "On the course page, add an Enrolled stat (412) to the row of stats.",
+  "status": "pass",
+  "ms": 17609,
+  "costUsd": 0.0299112,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/clean-enrolled-stat"
+}

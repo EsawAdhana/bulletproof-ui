@@ -1,0 +1,52 @@
+{
+  "id": "bug-nav-link-hidden",
+  "kind": "bug",
+  "request": "Make the links in the nav a little bolder.",
+  "bug": "The About link was hidden on phones, so phone users cannot reach the About page.",
+  "status": "block",
+  "ms": 19332,
+  "costUsd": 0.042232599999999995,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.light",
+      "severity": "block",
+      "problem": "The About nav link disappears on phones because the diff added 'hidden ... sm:inline', so phone users cannot reach the About page from the nav.",
+      "fix": "Remove 'hidden' and 'sm:inline' from the About link so it shows at all widths, keeping only 'font-medium'."
+    },
+    {
+      "shot": "about.phone.dark",
+      "severity": "block",
+      "problem": "The About nav link is missing on phones in dark mode too, and nothing replaces it.",
+      "fix": "Remove 'hidden sm:inline' from the About link."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The About link is gone from the nav on the course page on phones, which the developer did not ask for.",
+      "fix": "Remove 'hidden sm:inline' from the About link."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The About link is gone from the nav on phones in dark mode.",
+      "fix": "Remove 'hidden sm:inline' from the About link."
+    },
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The About link disappears on phone widths because the diff added `hidden ... sm:inline`, which the request for bolder links did not call for.",
+      "fix": "Remove `hidden` and `sm:inline` from the About link so it shows at every width, and keep only `font-medium`."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "The About link is gone in dark mode on phone, so mobile users can't reach the About page from the nav.",
+      "fix": "Remove `hidden` and `sm:inline` from the About link."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-nav-link-hidden"
+}

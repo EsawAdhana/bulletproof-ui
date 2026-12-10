@@ -1,0 +1,35 @@
+{
+  "id": "table-short",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Make the sections table on the course page a bit more compact.",
+  "bug": "The table no longer fills its bordered box, so its header band and row lines stop well short of the right edge.",
+  "status": "block",
+  "ms": 17545,
+  "costUsd": 0.0349691,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "Removing w-full made the table shrink to its content, so on desktop it fills only about half of the bordered container and leaves a large empty area on the right. The columns also lost their spacing.",
+      "fix": "Restore w-full on the table and keep only the reduced row padding."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "Removing w-full made the table shrink to its content, so it no longer spans the bordered container and the header background stops partway across.",
+      "fix": "Restore w-full on the table."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "The table is now narrower than the container, leaving a gap on the right. The Section 2 row is also cut off at the bottom of the bordered box.",
+      "fix": "Restore w-full on the table, and check that the last row is not clipped by the overflow-hidden wrapper."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/table-short"
+}

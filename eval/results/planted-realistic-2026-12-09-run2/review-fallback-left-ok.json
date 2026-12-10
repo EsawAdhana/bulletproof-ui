@@ -1,0 +1,40 @@
+{
+  "id": "review-fallback-left-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the course page, show only the first sentence of each review, with a 'Read more' link.",
+  "status": "block",
+  "ms": 22047,
+  "costUsd": 0.0368391,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The first review, \"Hard but fair. The problem sets...\", is cut to \"Hard but fair.\" That is a very short teaser, and the 'Read more' link sits right after it with almost no gap, so the text and link run together.",
+      "fix": "Add a small space or gap before the link. Also confirm that splitting on '. ' gives the first sentence as intended."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The 'Read more' link points to '#reviews', which is the section the user is already in. It expands nothing and goes nowhere, so the rest of each review is now unreachable.",
+      "fix": "Make 'Read more' expand the review in place, or link to a page that shows the full text."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "In the second review, 'Read more' wraps with 'Read' at the end of one line and 'more' on the next, so the link is split across two lines.",
+      "fix": "Keep the link on one line, for example with whitespace-nowrap, or put it on its own line."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "unsure",
+      "problem": "The 'Read more' link is brand-colored text at text-xs and looks barely different from the muted review text in dark mode. It reads as low-contrast and is a small tap target.",
+      "fix": "Use a brighter brand color for dark mode and give the link more tap area."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/review-fallback-left-ok"
+}

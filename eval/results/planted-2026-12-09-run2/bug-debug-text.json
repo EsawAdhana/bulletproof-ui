@@ -1,0 +1,49 @@
+{
+  "id": "bug-debug-text",
+  "kind": "bug",
+  "request": "On the home page cards, show which quarter each course is offered.",
+  "bug": "A raw data dump of the card's fields was left on every card.",
+  "status": "block",
+  "ms": 16253,
+  "costUsd": 0.055136899999999996,
+  "hard": [
+    {
+      "shot": "home.phone.light",
+      "problem": "/ (phone, light) now scrolls sideways by 310px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.phone.dark",
+      "problem": "/ (phone, dark) now scrolls sideways by 310px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.desktop.light",
+      "problem": "/ (desktop, light) now scrolls sideways by 35px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.desktop.dark",
+      "problem": "/ (desktop, dark) now scrolls sideways by 35px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.desktop.light#1",
+      "severity": "block",
+      "problem": "A leftover debug line, a raw JSON dump of each course's data, shows on every card. The text is monospace and overflows the card. On desktop the dumps from neighbouring cards overlap and are unreadable.",
+      "fix": "Delete the `<pre>{JSON.stringify(...)}</pre>` line from components/course-card.tsx."
+    },
+    {
+      "shot": "home.phone.light",
+      "severity": "block",
+      "problem": "The JSON debug dump runs past the right edge of each card on phone. It makes the page wider than the viewport, so the cards stretch and are clipped at the screen edge. Cards were not clipped in BEFORE.",
+      "fix": "Remove the `<pre>` debug output. The cards then fit the viewport again."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/bug-debug-text"
+}

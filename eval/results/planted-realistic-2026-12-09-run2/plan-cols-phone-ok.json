@@ -1,0 +1,15 @@
+{
+  "id": "plan-cols-phone-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the plan page, show the quarters side by side on wider screens instead of one long list.",
+  "status": "pass",
+  "ms": 24222,
+  "costUsd": 0.0426171,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/plan-cols-phone-ok"
+}

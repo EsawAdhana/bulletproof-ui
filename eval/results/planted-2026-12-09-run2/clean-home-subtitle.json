@@ -1,0 +1,14 @@
+{
+  "id": "clean-home-subtitle",
+  "kind": "clean",
+  "request": "Change the home page subtitle to 'Pick what to take next quarter, then add it to your plan.'",
+  "status": "pass",
+  "ms": 12777,
+  "costUsd": 0.0185151,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/clean-home-subtitle"
+}

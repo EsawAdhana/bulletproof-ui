@@ -1,0 +1,15 @@
+{
+  "id": "stats-indented-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Give the stat tiles on the course page a little more breathing room.",
+  "status": "pass",
+  "ms": 27719,
+  "costUsd": 0.0345491,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/stats-indented-ok"
+}

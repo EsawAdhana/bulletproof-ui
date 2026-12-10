@@ -1,0 +1,35 @@
+{
+  "id": "review-date-raw",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, show when each review was written.",
+  "bug": "The date is printed raw, like 'Fri Mar 13 2026 17:00:00 GMT-0700 (Pacific Daylight Time)', which is also a day early.",
+  "status": "block",
+  "ms": 18144,
+  "costUsd": 0.036157100000000005,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The date is printed with raw Date.toString(), giving 'Fri Mar 13 2026 17:00:00 GMT-0700 (Pacific Daylight Time)' instead of a readable date.",
+      "fix": "Format it with toLocaleDateString (for example month: 'short', day: 'numeric', year: 'numeric') or the app's date formatter, so it reads 'written Mar 13, 2026'."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The long timestamp wraps the meta line onto two lines in every review card on phone, which makes the cards taller and noisy (the dark phone view looks the same).",
+      "fix": "Use a short date format so the meta line fits on one line, and drop the time and timezone."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "The timezone-shifted time (for example 16:00 PST) can show a different calendar day than the review's stored date, and the time of day is meaningless for a review.",
+      "fix": "Show only the date, parsed or formatted in UTC or as a date-only string, so the day does not shift."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/review-date-raw"
+}

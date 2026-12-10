@@ -1,0 +1,35 @@
+{
+  "id": "star-dark",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Add a small star icon before the rating in each review on the course page.",
+  "bug": "The star is filled black, so in dark mode it disappears against the dark page.",
+  "status": "block",
+  "ms": 21199,
+  "costUsd": 0.0348831,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The star is hard-coded fill=\"black\", so in dark mode it is black on a near-black card and cannot be seen. It leaves a blank gap before the rating.",
+      "fix": "Use fill=\"currentColor\" so the star follows the text color, or use a theme color token that works in both light and dark mode."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "The star is hard-coded black and disappears on the dark background, leaving an empty gap before \"5 of 5\".",
+      "fix": "Change fill=\"black\" to fill=\"currentColor\" or a theme token that has enough contrast in dark mode."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "The black star is darker than the muted gray text next to it, so it looks heavier than the surrounding line.",
+      "fix": "Use currentColor so the star matches the muted text, or pick a deliberate accent color such as amber."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/star-dark"
+}

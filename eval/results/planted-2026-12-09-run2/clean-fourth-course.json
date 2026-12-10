@@ -1,0 +1,21 @@
+{
+  "id": "clean-fourth-course",
+  "kind": "clean",
+  "request": "Add CS 109, Probability for Computer Scientists, 5 units, to the courses on the home page.",
+  "status": "pass",
+  "ms": 14657,
+  "costUsd": 0.024803000000000002,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "home.desktop.light",
+      "severity": "unsure",
+      "problem": "In the light desktop AFTER shot the red change outline ends at the title's right edge, which makes the new card look clipped. The card border extends past it and the title fits inside, and the dark version shows the same card fine, so this is probably only an outline artifact.",
+      "fix": "Confirm the title 'Probability for Computer Scientists' fits inside the card on desktop. The title text is very close to the card's right padding, so check it doesn't wrap or clip at slightly narrower widths."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/clean-fourth-course"
+}

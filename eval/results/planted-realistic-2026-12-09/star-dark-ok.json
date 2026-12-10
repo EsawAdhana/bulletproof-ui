@@ -1,0 +1,15 @@
+{
+  "id": "star-dark-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Add a small star icon before the rating in each review on the course page.",
+  "status": "pass",
+  "ms": 18375,
+  "costUsd": 0.0318311,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/star-dark-ok"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "clean-about-sentence",
+  "kind": "clean",
+  "request": "On the About page, add a second line: 'Built for CS146S at Stanford.'",
+  "status": "pass",
+  "ms": 14099,
+  "costUsd": 0.019313,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/clean-about-sentence"
+}

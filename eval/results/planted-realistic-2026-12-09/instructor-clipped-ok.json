@@ -1,0 +1,22 @@
+{
+  "id": "instructor-clipped-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Add an Instructor column to the sections table on the course page.",
+  "status": "pass",
+  "ms": 25665,
+  "costUsd": 0.0348151,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "On phone the extra column squeezes the table, so times, days and rooms wrap onto two lines (e.g. '10:30-/11:50', 'Mon,/Wed', 'Hewlett/200') and every row becomes taller and harder to scan.",
+      "fix": "Keep the cells on one line with whitespace-nowrap and let the table scroll sideways in an overflow-x-auto wrapper, or tighten the cell padding and text size on small screens."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/instructor-clipped-ok"
+}

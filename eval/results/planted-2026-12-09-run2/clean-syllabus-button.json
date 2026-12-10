@@ -1,0 +1,21 @@
+{
+  "id": "clean-syllabus-button",
+  "kind": "clean",
+  "request": "On the course page, add a 'View syllabus' button next to 'Add to plan'.",
+  "status": "pass",
+  "ms": 15529,
+  "costUsd": 0.022201099999999998,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "'View syllabus' uses the same filled primary style as 'Add to plan', so the two buttons look equally important and the main action doesn't stand out.",
+      "fix": "Give 'View syllabus' a secondary or outline variant from components/ui/button, if one exists, and keep 'Add to plan' as the primary."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09-run2/clean-syllabus-button"
+}

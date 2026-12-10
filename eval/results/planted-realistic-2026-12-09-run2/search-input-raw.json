@@ -1,0 +1,51 @@
+{
+  "id": "search-input-raw",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Add a search box at the top of the search page.",
+  "bug": "It's a bare <input> instead of the app's Input, so it has square corners, a full-strength border, and a different height from the app's other controls.",
+  "status": "block",
+  "ms": 16759,
+  "costUsd": 0.030635100000000002,
+  "hard": [],
+  "code": [
+    {
+      "rule": "plain-element",
+      "severity": "block",
+      "problem": "Plain <input> where the app has its own component.",
+      "fix": "Use the component from components/ui/input.",
+      "file": "app/search/page.tsx",
+      "line": 12,
+      "text": "<input type=\"search\" placeholder=\"Search by code or title\" className=\"mt-4 w-full border px-2 py-1 text-sm\" />"
+    }
+  ],
+  "judge": [
+    {
+      "shot": "search.phone.light",
+      "severity": "block",
+      "problem": "The search box has a sharp-cornered, heavy black border and tight padding, unlike the rounded, soft-bordered chips and cards around it.",
+      "fix": "Use the app's Input component so the radius, border color, height and padding match the rest of the UI."
+    },
+    {
+      "shot": "search.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode the search box has a stark white 1px border and square corners that clash with the subtle dark borders of the chips.",
+      "fix": "Use the themed Input component with theme border colors so it looks right in dark mode."
+    },
+    {
+      "shot": "search.desktop.light",
+      "severity": "unsure",
+      "problem": "The input is only about 28px tall and has square corners, so it looks cramped and out of place next to the rounded pill chips.",
+      "fix": "Switch to the Input component, which has the app's standard height and radius."
+    },
+    {
+      "shot": "search.desktop.dark",
+      "severity": "unsure",
+      "problem": "The bright white border on the input is much more prominent than any other element on the page, and the corners are square.",
+      "fix": "Use the themed Input component with muted border styling."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/search-input-raw"
+}

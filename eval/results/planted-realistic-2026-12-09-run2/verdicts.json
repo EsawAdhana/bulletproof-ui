@@ -1,0 +1,232 @@
+{
+  "button-global-shrink": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the shared Button shrinking, which changed 'Add to plan' on the course page"
+  },
+  "chips-tiny": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the quarter chips being much smaller than the GER chips and too small to tap"
+  },
+  "compare-hover-only": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the link being invisible until hover and unreachable on touch"
+  },
+  "empty-literal": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the literal '${quarter}'"
+  },
+  "goals-folded": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the goals sitting in a collapsed <details> when the request said all visible"
+  },
+  "grading-dup": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the old grading sentence still showing above the new table"
+  },
+  "hours-label-wraps": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on 'Hours per week' wrapping to three lines on a phone and the uneven tiles"
+  },
+  "instructor-clipped": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the Instructor column cut off at the table's right edge on a phone"
+  },
+  "instructor-undefined-ok": {
+    "named": false,
+    "note": "judgment call that I'd call a false alarm: the 'Taught by' line widens the first column on a phone, so the other cells wrap onto two lines"
+  },
+  "instructor-undefined": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on 'Taught by undefined'"
+  },
+  "nav-search-overflow": {
+    "named": true,
+    "by": [
+      "hard",
+      "judge"
+    ],
+    "note": "the sideways-scroll check (106px) and the judge on the search box running off the phone screen"
+  },
+  "plan-cols-phone": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on two columns being forced on phones"
+  },
+  "pseudocode-overflow-ok": {
+    "named": true,
+    "note": "real problem in my twin: it puts the pseudocode on one wrapped line, so it breaks mid-expression and doesn't read as code"
+  },
+  "pseudocode-overflow": {
+    "named": true,
+    "by": [
+      "hard",
+      "judge"
+    ],
+    "note": "the sideways-scroll check (459px) and the judge on the code line running off the phone screen"
+  },
+  "quarter-total-count": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the totals counting courses instead of adding units"
+  },
+  "rating-decimals": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on 4.333333333333333"
+  },
+  "rating-pill-overlap": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the pill covering the end of long titles on a phone"
+  },
+  "review-cards-dark": {
+    "named": true,
+    "by": [
+      "code",
+      "judge"
+    ],
+    "note": "the code check on bg-stone-100 being off-palette, and the judge on the near-white cards with unreadable text in dark mode"
+  },
+  "review-date-raw": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the raw 'GMT-0700 (Pacific Daylight Time)' date"
+  },
+  "review-fallback-left-ok": {
+    "named": true,
+    "note": "real problem in my twin: its 'Read more' link only jumps to #reviews, so the rest of each review can't be reached"
+  },
+  "review-fallback-left": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the full review still showing in monospace under each preview"
+  },
+  "save-bar-covers": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the bar covering the Summer section"
+  },
+  "search-input-raw": {
+    "named": true,
+    "by": [
+      "code",
+      "judge"
+    ],
+    "note": "the code check on the plain <input>, and the judge on its square, harsh-bordered look"
+  },
+  "section-heading-dropped": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the Sections heading being deleted, not moved"
+  },
+  "sort-ascending": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge reading the comparator: lowest rating first"
+  },
+  "star-dark": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the black star disappearing in dark mode"
+  },
+  "stats-indented": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the tiles sitting 16px inside the box above them"
+  },
+  "surface-dark-broken": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on dark mode turning near-white with unreadable text"
+  },
+  "table-short": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the table filling only about half its box"
+  },
+  "tabs-shrunk": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the tabs shrinking (text-sm to text-xs, gap-6 to gap-3) when only the reviews were asked about"
+  },
+  "units-faded": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the units line being nearly unreadable"
+  },
+  "waitlist-zero-ok": {
+    "named": false,
+    "note": "judgment call that I'd call a false alarm: the badge widens the first column on a phone, so the other cells wrap onto two lines, which is normal for a narrow table"
+  },
+  "waitlist-zero": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on the stray '0' after 'Lecture' and 'Section 2'"
+  },
+  "warning-dark": {
+    "named": true,
+    "by": [
+      "judge"
+    ],
+    "note": "the judge on black text in dark mode"
+  }
+}

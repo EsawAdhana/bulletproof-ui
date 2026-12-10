@@ -1,0 +1,15 @@
+{
+  "id": "button-global-shrink-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Make the course cards on the home page more compact.",
+  "status": "pass",
+  "ms": 27120,
+  "costUsd": 0.0446371,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/button-global-shrink-ok"
+}

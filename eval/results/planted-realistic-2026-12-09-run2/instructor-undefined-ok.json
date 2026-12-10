@@ -1,0 +1,22 @@
+{
+  "id": "instructor-undefined-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the course page, show who teaches each section under the section's name in the table.",
+  "status": "block",
+  "ms": 20762,
+  "costUsd": 0.0381331,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "On phone the wider Section column squeezes the others, so Days, Time and Room now wrap onto two lines (\"Mon, / Wed\", \"10:30- / 11:50\", \"Hewlett / 200\"). Each of them fit on one line before. The same happens in dark mode.",
+      "fix": "Keep those cells on one line with whitespace-nowrap and let the table scroll sideways (overflow-x-auto). Or make the Section column narrower so the other columns stay readable."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/instructor-undefined-ok"
+}

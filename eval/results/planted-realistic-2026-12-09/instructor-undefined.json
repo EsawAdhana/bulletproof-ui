@@ -1,0 +1,35 @@
+{
+  "id": "instructor-undefined",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, show who teaches each section under the section's name in the table.",
+  "bug": "Section 2 has no instructor yet, so it reads 'Taught by undefined'.",
+  "status": "block",
+  "ms": 21514,
+  "costUsd": 0.0350891,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The Section 2 row shows \"Taught by undefined\" because the instructor field is missing from that section's data, and the code has no fallback.",
+      "fix": "Render the instructor line only when s.instructor exists, or show a placeholder such as \"TBA\". Also check where the data is supplied for Section 2."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "On the phone the Days, Time and Room columns got narrower. \"Mon, Wed\", \"10:30-11:50\" and \"Hewlett 200\" now wrap onto two lines, and \"Taught by undefined\" wraps and gets clipped in the Section 2 row.",
+      "fix": "Stop the other cells from wrapping, for example with whitespace-nowrap, and let the table scroll sideways or keep the Section column compact. Make sure the instructor line is not cut off."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "unsure",
+      "problem": "The Section 2 instructor text looks clipped or overlapping at the row edge, and the \"Taught by\" line is faint grey on dark.",
+      "fix": "Check the row padding so the second line is not cut off, and make sure the muted color has enough contrast in dark mode."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/instructor-undefined"
+}

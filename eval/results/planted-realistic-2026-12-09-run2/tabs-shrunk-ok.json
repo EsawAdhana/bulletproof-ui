@@ -1,0 +1,15 @@
+{
+  "id": "tabs-shrunk-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "The review text on the course page is hard to read. Make it easier to read.",
+  "status": "pass",
+  "ms": 29437,
+  "costUsd": 0.0376371,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/tabs-shrunk-ok"
+}

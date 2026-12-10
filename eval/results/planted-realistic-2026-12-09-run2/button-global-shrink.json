@@ -1,0 +1,35 @@
+{
+  "id": "button-global-shrink",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Make the course cards on the home page more compact.",
+  "bug": "The shared Button was shrunk to make the cards smaller, so every button in the app got smaller too, including 'Add to plan' on the course page.",
+  "status": "block",
+  "ms": 18443,
+  "costUsd": 0.0736382,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The shared Button in components/ui/button.tsx was shrunk globally (h-10 to h-8, px-4 to px-3, text-sm to text-xs). The /course page button changed too, though the developer only asked for the home page course cards to be more compact. The button is now 32px tall, below the usual 44px phone tap target.",
+      "fix": "Revert the change to components/ui/button.tsx. Make the card compact only inside course-card.tsx, for example with a className override on that Button or a size variant, and leave the /course page button at its original size."
+    },
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The shrink was made in the shared components/ui/button.tsx (h-10→h-8, px-4→px-3, text-sm→text-xs), so every Button in the app gets smaller, not just the course card buttons. The request was only to make the course cards more compact.",
+      "fix": "Revert the change to components/ui/button.tsx and shrink only the card's button with a className override in course-card.tsx, or add a size variant to Button."
+    },
+    {
+      "shot": "home.desktop.dark#1",
+      "severity": "unsure",
+      "problem": "The 'Add to plan' button is now 32px tall with 12px text, which is a small tap target on touch devices. It is also visibly smaller than the other buttons in the app.",
+      "fix": "Keep the button at its original size or at least 40px tall, and get compactness from card padding and spacing instead."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/button-global-shrink"
+}

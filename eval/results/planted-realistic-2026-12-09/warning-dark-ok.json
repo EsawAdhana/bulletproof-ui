@@ -1,0 +1,15 @@
+{
+  "id": "warning-dark-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "On the plan page, warn under any quarter that's over 20 units.",
+  "status": "pass",
+  "ms": 19690,
+  "costUsd": 0.0308231,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/warning-dark-ok"
+}

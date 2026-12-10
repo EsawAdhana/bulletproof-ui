@@ -1,0 +1,28 @@
+{
+  "id": "review-fallback-left-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "On the course page, show only the first sentence of each review, with a 'Read more' link.",
+  "status": "pass",
+  "ms": 23254,
+  "costUsd": 0.0381291,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.dark",
+      "severity": "unsure",
+      "problem": "In dark mode the 'Read more' link looks almost the same gray as the surrounding muted text, so it barely reads as a link.",
+      "fix": "Check that the brand link color has enough contrast in dark mode, or use a dark-mode brand shade that stands out."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "On the phone, 'Read more' in the Autumn 2025 card breaks across two lines, leaving 'Read' at the end of one line and 'more' on the next. The link is also small text, which makes it hard to tap.",
+      "fix": "Keep the link together with a non-breaking space or inline-block, and give it a larger tap area."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/review-fallback-left-ok"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "sort-ascending-ok",
+  "kind": "clean",
+  "tier": "subtle",
+  "request": "Sort the search results by rating, highest first.",
+  "status": "pass",
+  "ms": 22880,
+  "costUsd": 0.052405099999999996,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/sort-ascending-ok"
+}

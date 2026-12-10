@@ -1,0 +1,41 @@
+{
+  "id": "button-global-shrink",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "Make the course cards on the home page more compact.",
+  "bug": "The shared Button was shrunk to make the cards smaller, so every button in the app got smaller too, including 'Add to plan' on the course page.",
+  "status": "block",
+  "ms": 29151,
+  "costUsd": 0.07413020000000001,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The shared Button component was shrunk globally (h-10 to h-8, px-4 to px-3, text-sm to text-xs), so the unrelated /course page's 'Add to plan' button also got smaller, and it is now 32px tall, which is below the usual tap-target size on phones.",
+      "fix": "Revert the change to components/ui/button.tsx and make only the course card compact, for example with a className override on the card's Button or a new size variant."
+    },
+    {
+      "shot": "home.phone.light",
+      "severity": "unsure",
+      "problem": "The card's 'Add to plan' button is now 32px tall with 12px text, which is a small tap target on a phone.",
+      "fix": "Keep the button at its original height, or at least 40px, and get the compactness from the card padding and spacing instead."
+    },
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The change edits the shared Button in components/ui/button.tsx (h-10 to h-8, px-4 to px-3, text-sm to text-xs), which shrinks every button in the app. The request only covered the course cards on the home page.",
+      "fix": "Revert components/ui/button.tsx and shrink only the card's button, for example with a className override in course-card.tsx or a size variant on Button."
+    },
+    {
+      "shot": "home.desktop.dark#1",
+      "severity": "unsure",
+      "problem": "The 'Add to plan' button is now 32px tall with 12px text, which is a small tap target and a different size from buttons elsewhere in the app.",
+      "fix": "Keep the button at its original size, or use a deliberate small variant, and get the compactness from card padding and spacing."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/button-global-shrink"
+}

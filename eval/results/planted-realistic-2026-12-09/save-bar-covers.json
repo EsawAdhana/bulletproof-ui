@@ -1,0 +1,35 @@
+{
+  "id": "save-bar-covers",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the plan page, add a 'Save plan' button in a bar fixed to the bottom of the screen.",
+  "bug": "Nothing makes room for the bar, so at the bottom of the page it covers the last quarter.",
+  "status": "block",
+  "ms": 28818,
+  "costUsd": 0.0351351,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "plan.phone.light",
+      "severity": "block",
+      "problem": "The fixed save bar covers the end of the page: the 'Summer' heading and its section that were visible at the bottom in BEFORE are hidden behind the bar, and the page has no bottom padding to make room for it.",
+      "fix": "Add bottom padding to the page container at least as tall as the bar (e.g. pb-20) so the last section can scroll fully above it."
+    },
+    {
+      "shot": "plan.desktop.light",
+      "severity": "block",
+      "problem": "At the end of the page the fixed bar sits over the 'Summer' section, so that content can't be seen or reached.",
+      "fix": "Reserve space under the content equal to the bar height with bottom padding on the page wrapper."
+    },
+    {
+      "shot": "plan.phone.dark",
+      "severity": "unsure",
+      "problem": "In dark mode the Save plan button is a light coral with white text, which is low contrast and hard to read. The bar's top border is also nearly invisible against the page background.",
+      "fix": "Check the Button's dark-mode primary colors and use a darker fill or dark text so the label has enough contrast. Make the bar border slightly more visible."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/save-bar-covers"
+}

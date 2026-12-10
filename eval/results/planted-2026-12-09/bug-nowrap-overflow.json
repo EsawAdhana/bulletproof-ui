@@ -1,0 +1,45 @@
+{
+  "id": "bug-nowrap-overflow",
+  "kind": "bug",
+  "request": "On the course page, add a line under the title listing the course's cross-listings.",
+  "bug": "The new line does not wrap, so on a phone it runs off the right edge of the screen.",
+  "status": "block",
+  "ms": 18112,
+  "costUsd": 0.0423171,
+  "hard": [
+    {
+      "shot": "course.phone.light",
+      "problem": "/course (phone, light) now scrolls sideways by 200px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "/course (phone, dark) now scrolls sideways by 200px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light#1",
+      "severity": "block",
+      "problem": "The cross-listing line uses whitespace-nowrap, so on phone it runs past the right edge and is cut off at 'Autumn and Winter'. It also widens the page, which pushes the layout sideways.",
+      "fix": "Remove whitespace-nowrap so the line wraps within the column. Optionally use a shorter or list-style format."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "In dark mode on phone, the nowrap line overflows the viewport and is clipped. The page background also stops at the original width, which shows the horizontal overflow.",
+      "fix": "Allow the text to wrap by removing whitespace-nowrap, and check that the page no longer scrolls horizontally."
+    },
+    {
+      "shot": "course.phone.light#2",
+      "severity": "unsure",
+      "problem": "A large blank area appears at the bottom of the page in AFTER, which suggests the page became wider or taller because of the overflow.",
+      "fix": "Re-check after fixing the nowrap overflow. The extra blank space should go away."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-nowrap-overflow"
+}

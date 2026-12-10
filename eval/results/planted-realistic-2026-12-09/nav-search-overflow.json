@@ -1,0 +1,116 @@
+{
+  "id": "nav-search-overflow",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Put a search box in the nav so it's on every page.",
+  "bug": "The nav can't wrap, so on a phone the search box pushes past the screen edge and every page scrolls sideways.",
+  "status": "block",
+  "ms": 34775,
+  "costUsd": 0.1330133,
+  "hard": [
+    {
+      "shot": "about.phone.light",
+      "problem": "/about (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "about.phone.dark",
+      "problem": "/about (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.light",
+      "problem": "/course (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "/course (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.phone.light",
+      "problem": "/ (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.phone.dark",
+      "problem": "/ (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "plan.phone.light",
+      "problem": "/plan (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "plan.phone.dark",
+      "problem": "/plan (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "search.phone.light",
+      "problem": "/search (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "search.phone.dark",
+      "problem": "/search (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.dark",
+      "severity": "block",
+      "problem": "On phone the fixed-width w-56 search input doesn't fit in the nav: it runs off the right edge of the screen and is cut off, and \"CS 161\" now wraps onto two lines.",
+      "fix": "Make the nav wrap or scroll on small screens, or let the search input shrink (e.g. flex-1 min-w-0 with a max width) or sit on its own row so all links stay on one line and the box stays on screen."
+    },
+    {
+      "shot": "about.desktop.light#1",
+      "severity": "unsure",
+      "problem": "On desktop the search box shows only left and right vertical lines with no top or bottom border or rounded corners, unlike the rounded bordered input on phone, so it looks like a stray divider rather than a field.",
+      "fix": "Check the Input's border and radius styling at desktop width so it renders with a full border like on phone."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "On phone the search input (w-56) doesn't fit in the nav: it runs off the right edge and is cut off, and the nav now overflows the 390px viewport. The 'CS 161' link also wraps onto two lines.",
+      "fix": "Make the nav responsive: let the input shrink (w-full/flex-1 with min-w-0 and a max width), stop link text from wrapping (whitespace-nowrap), or move the search to its own row or an icon on small screens."
+    },
+    {
+      "shot": "home.desktop.light#1",
+      "severity": "block",
+      "problem": "The search input renders as a box with visible left and right dividers, and it doesn't look like a normal rounded input. It also looks oddly wide and left-aligned, not pushed to the right edge despite ml-auto, so it floats mid-nav.",
+      "fix": "Check the Input component's styling in the nav so it has a full rounded border and matches other inputs. Align it to the right end of the nav container."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "unsure",
+      "problem": "The nav already has a 'Search' link, so the new search box duplicates it right beside it. The nav also grew about 20px taller.",
+      "fix": "Confirm the 'Search' link is still needed. Remove it or keep it deliberately, and keep the nav height unchanged."
+    },
+    {
+      "shot": "search.phone.dark",
+      "severity": "block",
+      "problem": "On phone the nav does not fit: the search input is cut off at the right edge, and the 'CS 161' link now wraps onto two lines. The page also looks wider than the viewport, because the nav border stops short of the right edge.",
+      "fix": "Let the nav wrap or scroll on small screens, or put the search box on its own full-width row below the links on phone. Add whitespace-nowrap to the links and use a flexible width such as w-full sm:w-56 instead of a fixed w-56."
+    },
+    {
+      "shot": "plan.phone.light#2",
+      "severity": "block",
+      "problem": "Extra empty space appears at the bottom of the /plan page on phone in AFTER, which looks like horizontal or vertical overflow from the new nav.",
+      "fix": "Fix the nav overflow so the page doesn't gain extra width or height."
+    },
+    {
+      "shot": "plan.desktop.light",
+      "severity": "unsure",
+      "problem": "The search input renders as a box with a left border and a right border but no top or bottom border. It looks unlike the rest of the app's inputs and fills the nav height. It is also pushed to the middle of the bar, not the right edge.",
+      "fix": "Check the Input styling in the nav so it has a full border and radius and is vertically centered. Align it to the right edge of the content container."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/nav-search-overflow"
+}

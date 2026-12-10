@@ -1,0 +1,35 @@
+{
+  "id": "review-date-raw",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, show when each review was written.",
+  "bug": "The date is printed raw, like 'Fri Mar 13 2026 17:00:00 GMT-0700 (Pacific Daylight Time)', which is also a day early.",
+  "status": "block",
+  "ms": 15645,
+  "costUsd": 0.0353531,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The review date is printed with raw Date.toString(), giving a long string like 'Fri Mar 13 2026 17:00:00 GMT-0700 (Pacific Daylight Time)' with time, timezone and a verbose zone name.",
+      "fix": "Format the date as a short readable date (e.g. toLocaleDateString with year/month/day options, 'Mar 13, 2026') and drop the time and timezone."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "On phone the long date string wraps the meta line onto two lines in every review card, making the cards taller and noisy (about 48px extra overall).",
+      "fix": "Use a short date so the meta line stays on one line on phone."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "On phone the long date string wraps the meta line onto two lines in every review card, making the cards taller and noisy.",
+      "fix": "Use a short date so the meta line stays on one line on phone."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/review-date-raw"
+}

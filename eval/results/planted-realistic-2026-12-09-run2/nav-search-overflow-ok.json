@@ -1,0 +1,22 @@
+{
+  "id": "nav-search-overflow-ok",
+  "kind": "clean",
+  "tier": "clear",
+  "request": "Put a search box in the nav so it's on every page.",
+  "status": "pass",
+  "ms": 34532,
+  "costUsd": 0.1085113,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "plan.desktop.light",
+      "severity": "unsure",
+      "problem": "On desktop the search input renders as a box with only left and right borders and no top or bottom border, and it looks different from the phone version, which has a full rounded border.",
+      "fix": "Check how the Input component is styled and make the desktop search box show a full border with rounded corners, like the phone one."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/nav-search-overflow-ok"
+}

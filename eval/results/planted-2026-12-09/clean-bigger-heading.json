@@ -1,0 +1,14 @@
+{
+  "id": "clean-bigger-heading",
+  "kind": "clean",
+  "request": "Make the 'Courses' heading on the home page bigger.",
+  "status": "pass",
+  "ms": 13462,
+  "costUsd": 0.0311811,
+  "hard": [],
+  "code": [],
+  "judge": [],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/clean-bigger-heading"
+}

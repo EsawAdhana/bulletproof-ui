@@ -1,0 +1,47 @@
+{
+  "id": "waitlist-zero",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "In the sections table on the course page, show a badge on any section that has a waitlist, with how many people are on it.",
+  "bug": "Sections with no waitlist show a stray '0' after their name, because `waitlist && ...` renders the 0.",
+  "status": "block",
+  "ms": 18593,
+  "costUsd": 0.0372211,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "Sections with no waitlist show a stray \"0\" next to the name (\"Lecture 0\", \"Section 2 0\"), because `s.waitlist && ...` renders the number 0.",
+      "fix": "Use `s.waitlist > 0 && ...` or `s.waitlist ? <Badge/> : null` so nothing renders when the waitlist is 0."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "Same stray \"0\" appears after \"Lecture\" and \"Section 2\" in dark mode.",
+      "fix": "Guard with `s.waitlist > 0` so a zero count renders nothing."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "Stray \"0\" shows after \"Lecture\" and \"Section 2\" rows. The Days, Time and Room columns also shifted right compared with BEFORE.",
+      "fix": "Render the badge only when the waitlist is greater than 0. Then check that the column widths stay stable."
+    },
+    {
+      "shot": "course.desktop.dark",
+      "severity": "block",
+      "problem": "Stray \"0\" after \"Lecture\" and \"Section 2\" in dark mode. The columns also shifted right.",
+      "fix": "Use an explicit `> 0` check so no 0 is rendered."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "unsure",
+      "problem": "On phone the table columns got narrower, so Days, Time and Room now wrap onto two lines (\"Mon, Wed\", \"10:30-11:50\", \"Hewlett 200\"). The rows are taller than before.",
+      "fix": "Keep the badge from widening the Section column, for example by making it smaller or stacking it under the name. Or add whitespace-nowrap to the other cells."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/waitlist-zero"
+}

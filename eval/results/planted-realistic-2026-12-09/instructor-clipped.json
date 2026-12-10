@@ -1,0 +1,29 @@
+{
+  "id": "instructor-clipped",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Add an Instructor column to the sections table on the course page.",
+  "bug": "Every cell was set not to wrap, so on a phone the table is wider than its box and the Instructor column is cut off at the right edge.",
+  "status": "block",
+  "ms": 17553,
+  "costUsd": 0.0351331,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "On phone the new Instructor column is pushed past the right edge of the table and cut off by the overflow-hidden wrapper, so users can't see any instructor names or even the header. The added whitespace-nowrap makes the table wider.",
+      "fix": "Make the table fit on phone: wrap it in an overflow-x-auto container so it scrolls sideways, or drop whitespace-nowrap and tighten the columns so Instructor stays visible."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "block",
+      "problem": "The same clipping happens in dark mode: the Instructor column sits outside the visible table and is cut off at the right border.",
+      "fix": "Use a horizontally scrollable wrapper or narrower columns so Instructor shows on phone."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/instructor-clipped"
+}

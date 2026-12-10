@@ -1,0 +1,35 @@
+{
+  "id": "review-fallback-left",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, show only the first sentence of each review, with a 'Read more' link.",
+  "bug": "The full review is still printed under each preview in small gray monospace text, so every review shows up twice.",
+  "status": "block",
+  "ms": 22730,
+  "costUsd": 0.0389051,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The full review text is still rendered right under the first-sentence preview, in a new monospace paragraph (`mt-2 font-mono text-xs text-muted`), so each review shows the same text twice and nothing is truncated.",
+      "fix": "Delete the extra `<p className=\"mt-2 font-mono ...\">{r.text}</p>` line. Show only the first sentence plus the 'Read more' link, and reveal the full text only when the link is clicked."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The 'Read more' link is just an anchor to '#reviews'. It expands nothing, and the full text is already visible. On the phone the link also wraps awkwardly onto its own line in the second review, and the tap target is tiny (text-xs).",
+      "fix": "Make 'Read more' expand the review in place (a toggle or a link to the review) and give it a comfortable tap target."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "The full text uses a monospace font that appears nowhere else in the reviews. It looks out of place next to the preview line.",
+      "fix": "Remove the monospace styling. If the full text stays after expanding, use the same text style as the other review text."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/review-fallback-left"
+}

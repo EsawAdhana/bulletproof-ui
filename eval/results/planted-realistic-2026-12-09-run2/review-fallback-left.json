@@ -1,0 +1,35 @@
+{
+  "id": "review-fallback-left",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "On the course page, show only the first sentence of each review, with a 'Read more' link.",
+  "bug": "The full review is still printed under each preview in small gray monospace text, so every review shows up twice.",
+  "status": "block",
+  "ms": 23157,
+  "costUsd": 0.0382511,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The full review text is still shown below the new first-sentence preview, in a monospace font, so each review appears twice and nothing is truncated.",
+      "fix": "Delete the extra `<p className=\"mt-2 font-mono ...\">{r.text}</p>` line so only the first sentence and the 'Read more' link remain."
+    },
+    {
+      "shot": "course.phone.light",
+      "severity": "block",
+      "problem": "The 'Read more' link wraps onto its own line on phone (second review), and the link is just an anchor to #reviews that expands nothing.",
+      "fix": "Keep the link inline with the sentence, and make it expand the review (or link to the review's page) instead of pointing at #reviews."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "unsure",
+      "problem": "The 'Read more' link is small (text-xs) and uses a bare anchor rather than the app's button component, so it is a small tap target and may not match existing link styling.",
+      "fix": "Use the app's existing link or button component with a larger tap area."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/review-fallback-left"
+}

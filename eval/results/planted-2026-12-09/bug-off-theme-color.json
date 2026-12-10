@@ -1,0 +1,32 @@
+{
+  "id": "bug-off-theme-color",
+  "kind": "bug",
+  "request": "On the course page, make the 'Add to plan' button stand out more.",
+  "bug": "The button is now Tailwind's default bright blue, which is not one of the app's colors.",
+  "status": "block",
+  "ms": 18460,
+  "costUsd": 0.0316231,
+  "hard": [],
+  "code": [
+    {
+      "rule": "default-palette",
+      "severity": "block",
+      "problem": "`bg-blue-600` is from Tailwind's default palette. This app has its own colors and uses no blue anywhere else.",
+      "fix": "Use one of the theme's colors instead (surface, ink, muted, brand), or add this color to the theme.",
+      "file": "app/course/page.tsx",
+      "line": 51,
+      "text": "<Button className=\"mt-6 bg-blue-600 px-6 text-base\">Add to plan</Button>"
+    }
+  ],
+  "judge": [
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The button looks almost the same as before: it has the same dark red fill (the blue never shows) and only slightly more padding and text size, so it doesn't stand out more. The same is true in dark mode and on phone.",
+      "fix": "Make a clear visual change using the app's own theme colors or a Button variant, for example a stronger accent fill, larger size or an icon, and check that it renders differently from BEFORE in light and dark modes."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-2026-12-09/bug-off-theme-color"
+}

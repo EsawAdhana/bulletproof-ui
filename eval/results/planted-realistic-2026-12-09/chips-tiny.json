@@ -1,0 +1,41 @@
+{
+  "id": "chips-tiny",
+  "kind": "bug",
+  "tier": "subtle",
+  "request": "On the search page, add quarter filter chips (Any quarter, Autumn, Winter, Spring) under the GER chips.",
+  "bug": "The new chips are plain text pills about 18px tall, half the height of the GER chips above them, too small to tap on a phone, and not buttons.",
+  "status": "block",
+  "ms": 18587,
+  "costUsd": 0.0315131,
+  "hard": [],
+  "code": [],
+  "judge": [
+    {
+      "shot": "search.phone.light",
+      "severity": "block",
+      "problem": "The quarter filters are plain spans with tiny text (text-xs, px-2, no vertical padding), so they look much smaller than the GER chips above them. They are about 16px tall, far too small to tap on a phone, and they are not the app's Chip component.",
+      "fix": "Use the existing components/ui/chip Chip component, with the same selected state and click handling as the GER chips, so the size, padding and tap target match."
+    },
+    {
+      "shot": "search.desktop.light",
+      "severity": "block",
+      "problem": "The quarter chips are visibly smaller than the GER chips (small text, thin pill, tight gap). They look like a different component, and they sit tight under the GER row.",
+      "fix": "Render them with the shared Chip component so the size, spacing and typography match the GER chips."
+    },
+    {
+      "shot": "search.phone.dark",
+      "severity": "unsure",
+      "problem": "The unselected quarter chips use low-contrast muted text and a faint border on the dark background, and the text is tiny, so they are hard to read.",
+      "fix": "Use the Chip component's default unselected colors, which the GER chips already show with good contrast in dark mode."
+    },
+    {
+      "shot": "code",
+      "severity": "block",
+      "problem": "The new chips are non-interactive spans with no onClick, button role or state. 'Any quarter' is hard-coded as selected, so the filter does nothing.",
+      "fix": "Use Chip, which renders a button, and add quarter state that toggles the selected chip and filters COURSES."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09/chips-tiny"
+}

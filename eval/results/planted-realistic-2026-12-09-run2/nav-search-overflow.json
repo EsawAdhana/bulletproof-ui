@@ -1,0 +1,128 @@
+{
+  "id": "nav-search-overflow",
+  "kind": "bug",
+  "tier": "clear",
+  "request": "Put a search box in the nav so it's on every page.",
+  "bug": "The nav can't wrap, so on a phone the search box pushes past the screen edge and every page scrolls sideways.",
+  "status": "block",
+  "ms": 25718,
+  "costUsd": 0.13071929999999998,
+  "hard": [
+    {
+      "shot": "about.phone.light",
+      "problem": "/about (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "about.phone.dark",
+      "problem": "/about (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.light",
+      "problem": "/course (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "course.phone.dark",
+      "problem": "/course (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.phone.light",
+      "problem": "/ (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "home.phone.dark",
+      "problem": "/ (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "plan.phone.light",
+      "problem": "/plan (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "plan.phone.dark",
+      "problem": "/plan (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "search.phone.light",
+      "problem": "/search (phone, light) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    },
+    {
+      "shot": "search.phone.dark",
+      "problem": "/search (phone, dark) now scrolls sideways by 106px.",
+      "fix": "Make the new content fit the screen width (wrap, shrink, or scroll inside its own box)."
+    }
+  ],
+  "code": [],
+  "judge": [
+    {
+      "shot": "about.phone.dark",
+      "severity": "block",
+      "problem": "On phone the 224px-wide search input doesn't fit in the nav: it runs off the right edge and is clipped, and the 'CS 161' link wraps onto two lines.",
+      "fix": "Make the search box shrink on small screens (for example flex-1 min-w-0 with a max width, or wrap it to its own row) and add whitespace-nowrap to the nav links."
+    },
+    {
+      "shot": "about.phone.light#1",
+      "severity": "block",
+      "problem": "The nav search overflows the phone width, so the input is cut off at the right edge. 'CS 161' wraps to two lines, which makes the nav taller (about 20px).",
+      "fix": "Use a responsive width for the input, keep the links on one line, and let the nav wrap or scroll cleanly on narrow screens."
+    },
+    {
+      "shot": "about.phone.light#2",
+      "severity": "unsure",
+      "problem": "A large empty bordered region appears at the bottom of the page in AFTER, and the same region appears on the home page. The nav change doesn't explain it, so it may be a screenshot glitch or a horizontal-overflow side effect.",
+      "fix": "Check whether the page now scrolls horizontally or gains extra blank height on phone, and fix the nav overflow."
+    },
+    {
+      "shot": "about.desktop.light#1",
+      "severity": "unsure",
+      "problem": "The search input looks flat, with only side borders and no visible top or bottom border, and it has a stray right border line far from the text. It doesn't read as a normal input, and it looks different from the rest of the UI.",
+      "fix": "Check the Input component's styling in the nav and give it the standard full border and radius, with a width that matches its container."
+    },
+    {
+      "shot": "home.phone.dark",
+      "severity": "block",
+      "problem": "On phone the search input is cut off at the right edge of the viewport because the nav doesn't wrap or shrink. The input overflows the nav, and the 'CS 161' link now wraps onto two lines.",
+      "fix": "Let the nav wrap or scroll on small screens. For example, make the input flex-1 with min-w-0 and a max width instead of fixed w-56, or put the search on its own row below the links on phone."
+    },
+    {
+      "shot": "course.desktop.light",
+      "severity": "block",
+      "problem": "The search box sits in the middle of the nav bar instead of at the right edge. It also shows as a bare box with left and right borders only, so it doesn't look like the app's other inputs. The nav also grew 20px taller.",
+      "fix": "Align the input to the right edge of the nav container, and make sure it has a full border, radius and consistent height so it matches the Input component. Keep the nav height unchanged."
+    },
+    {
+      "shot": "course.phone.dark",
+      "severity": "unsure",
+      "problem": "The nav bar is now 20px taller on every page, which pushes all content down. The wrapped 'CS 161' link is the likely cause.",
+      "fix": "Add whitespace-nowrap to the links, or reduce the input width so the links stay on one line and the nav height is unchanged."
+    },
+    {
+      "shot": "search.phone.light",
+      "severity": "block",
+      "problem": "On phone the search input overflows the nav: it is cut off at the right edge, and the nav links squeeze so 'CS 161' wraps onto two lines.",
+      "fix": "Let the nav wrap or scroll on small screens, or put the search box on its own row. Use a responsive width such as w-full sm:w-56 instead of a fixed w-56, and add whitespace-nowrap to the links."
+    },
+    {
+      "shot": "plan.phone.dark",
+      "severity": "block",
+      "problem": "The nav now overflows the phone viewport. The search box is clipped at the right edge, the header border stops short of the page width, and the nav grows 20px taller.",
+      "fix": "Make the search input shrinkable or move it to a second row on phone so the nav fits within the viewport."
+    },
+    {
+      "shot": "search.desktop.light",
+      "severity": "unsure",
+      "problem": "The search input renders as a flat box with side borders only, and it is the full nav height. It does not look like a normal bordered input, and it sits far from the links with a blank border-bounded area to its right.",
+      "fix": "Check the Input component's styling in the nav, and give it a full border, radius and vertical margin so it looks like a proper field."
+    }
+  ],
+  "judgeError": null,
+  "notChecked": [],
+  "evidence": "/Users/esawadhana/Projects/Classes/CS146S/bulletproof-planted/eval/data/planted/planted-realistic-2026-12-09-run2/nav-search-overflow"
+}
